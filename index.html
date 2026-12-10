@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <!-- Prevent accidental double-tap zoom on mobile touchscreens -->
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>ComicTalk Studio — Khung Chat Luyện Hội Thoại Tiếng Anh</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -50,15 +50,42 @@
 
     html,
     body {
-      height: 100%;
+      min-height: 100vh;
+      height: 100dvh;
       margin: 0;
+      padding-left: env(safe-area-inset-left, 0px);
+      padding-right: env(safe-area-inset-right, 0px);
       background-color: var(--paper);
       color: var(--ink);
       font-family: 'Nunito', sans-serif;
       overflow-x: hidden;
+      max-width: 100vw;
       background-image: radial-gradient(rgba(30, 27, 36, 0.055) 1px, transparent 1px);
       background-size: 16px 16px;
       touch-action: manipulation;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    *,
+    button,
+    a,
+    input,
+    textarea,
+    select,
+    .comic-card,
+    .comic-btn,
+    .chunk-pill,
+    .chat-bubble-left,
+    .chat-bubble-right {
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Prevent iOS Safari auto-zoom on form focus by enforcing >= 16px font-size */
+    input,
+    textarea,
+    select {
+      font-size: 16px !important;
     }
 
     button,
@@ -283,8 +310,8 @@
 </head>
 <body class="min-h-screen flex flex-col">
   <!-- Global Top Bar (Displayed on "Tình huống" and "Sổ tay"; hidden inside "Khung Chat") -->
-  <header id="globalTopBar" class="sticky top-0 z-30 bg-paper/95 backdrop-blur border-b-2 border-ink">
-    <div class="max-w-3xl mx-auto px-4 py-2.5 flex items-center justify-between gap-2">
+  <header id="globalTopBar" class="sticky top-0 z-30 bg-paper/95 backdrop-blur border-b-2 border-ink pt-[env(safe-area-inset-top,0px)]">
+    <div class="max-w-3xl mx-auto px-3.5 sm:px-4 min-h-[54px] py-2 flex items-center justify-between gap-2">
       <button
         type="button"
         data-nav-page="scenarios"
@@ -336,7 +363,7 @@
   <!-- ===================================================================== -->
   <section
     id="page-scenarios"
-    class="app-page active flex-col flex-1 max-w-3xl w-full mx-auto px-4 py-5 space-y-4"
+    class="app-page active flex-col flex-1 max-w-3xl w-full mx-auto px-3.5 sm:px-4 pt-3.5 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] space-y-3.5"
     aria-label="Tình huống"
   >
     <div class="flex flex-wrap items-center justify-between gap-2">
@@ -394,11 +421,11 @@
   <!-- ===================================================================== -->
   <section
     id="page-chat"
-    class="app-page flex-col flex-1 w-full max-w-2xl mx-auto h-[100dvh] bg-white sm:border-x-2 sm:border-ink"
+    class="app-page flex-col flex-1 w-full max-w-2xl mx-auto min-h-screen h-[100dvh] bg-white sm:border-x-2 sm:border-ink"
     aria-label="Khung Chat"
   >
     <!-- Clean Chat Header: Back ('← Tình huống') + Scenario Title + Role Swap + Notebook -->
-    <header class="px-3 py-2.5 bg-paper border-b-2 border-ink flex items-center justify-between gap-2 shrink-0">
+    <header class="px-3 sm:px-3.5 pt-[calc(0.5rem+env(safe-area-inset-top,0px))] pb-2 bg-paper border-b-2 border-ink flex items-center justify-between gap-2 shrink-0 min-h-[54px]">
       <div class="flex items-center gap-2 min-w-0">
         <button
           id="backToScenariosBtn"
@@ -446,13 +473,13 @@
     <!-- Scrollable Chat Bubbles Stream -->
     <div
       id="chatMessagesStream"
-      class="flex-1 overflow-y-auto px-3 sm:px-4 py-4 space-y-3 comic-chat-canvas"
+      class="flex-1 overflow-y-auto px-3 sm:px-4 py-3 space-y-3 comic-chat-canvas"
     >
       <!-- Messages and typing indicator rendered here -->
     </div>
 
     <!-- Bottom Chat Input Bar -->
-    <footer class="px-2.5 sm:px-3 py-2 bg-paper border-t-2 border-ink shrink-0">
+    <footer class="px-3 sm:px-3.5 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom,0px))] bg-paper border-t-2 border-ink shrink-0">
       <div id="chatCompletedBar" class="hidden items-center justify-between gap-2 py-1">
         <span class="text-xs font-extrabold text-ink">
           🎉 Hoàn tất hội thoại! Đổi vai hoặc chat lại nhé?
@@ -475,28 +502,28 @@
         </div>
       </div>
 
-      <form id="chatComposerForm" class="flex items-center gap-1.5" autocomplete="off">
+      <form id="chatComposerForm" class="flex items-center gap-2" autocomplete="off">
         <button
           id="hintFillBtn"
           type="button"
-          class="comic-btn bg-butterPastel text-ink w-10 h-10 flex items-center justify-center text-base shrink-0"
+          class="comic-btn bg-butterPastel text-ink w-11 h-11 flex items-center justify-center text-base shrink-0"
           title="Điền câu gợi ý"
           aria-label="Điền câu gợi ý"
         >
           💡
         </button>
 
-        <div class="flex-1 flex items-center bg-white border-2 border-ink rounded-2xl px-3 py-1.5 shadow-[2px_2px_0px_#1E1B24] focus-within:bg-butterPastel/15">
+        <div class="flex-1 min-w-0 flex items-center bg-white border-2 border-ink rounded-2xl px-3 py-1.5 shadow-[2px_2px_0px_#1E1B24] focus-within:bg-butterPastel/15">
           <input
             id="chatTextInput"
             type="text"
             placeholder="Nhập hoặc bấm mic để trả lời..."
-            class="w-full bg-transparent text-sm font-bold text-ink placeholder:text-ink/45 focus:outline-none"
+            class="w-full min-w-0 bg-transparent font-bold text-ink placeholder:text-ink/45 focus:outline-none"
           />
           <button
             id="composerMicBtn"
             type="button"
-            class="ml-1.5 w-7 h-7 rounded-full flex items-center justify-center text-sm hover:bg-pinkPastel/60 transition-colors cursor-pointer shrink-0"
+            class="ml-1.5 w-9 h-9 rounded-full flex items-center justify-center text-base hover:bg-pinkPastel/60 transition-colors cursor-pointer shrink-0"
             title="Nói tiếng Anh vào ô nhập"
             aria-label="Nói tiếng Anh vào ô nhập"
           >
@@ -507,7 +534,7 @@
         <button
           id="chatSendBtn"
           type="submit"
-          class="comic-btn bg-mintPastel text-ink w-10 h-10 flex items-center justify-center text-base shrink-0"
+          class="comic-btn bg-mintPastel text-ink w-11 h-11 flex items-center justify-center text-base shrink-0"
           title="Gửi tin nhắn"
           aria-label="Gửi tin nhắn"
         >
@@ -522,7 +549,7 @@
   <!-- ===================================================================== -->
   <section
     id="page-notebook"
-    class="app-page flex-col flex-1 max-w-3xl w-full mx-auto px-4 py-5 space-y-4"
+    class="app-page flex-col flex-1 max-w-3xl w-full mx-auto px-3.5 sm:px-4 pt-3.5 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] space-y-3.5"
     aria-label="Sổ tay"
   >
     <div class="flex flex-wrap items-center justify-between gap-2">
@@ -563,7 +590,7 @@
   <!-- ===================================================================== -->
   <div
     id="scenarioEditorModalOverlay"
-    class="fixed inset-0 z-40 bg-ink/45 hidden items-end sm:items-center justify-center p-2 sm:p-4"
+    class="fixed inset-0 z-40 bg-ink/45 hidden items-end sm:items-center justify-center p-2.5 sm:p-4"
     role="dialog"
     aria-modal="true"
   >
@@ -642,23 +669,45 @@
           </div>
         </div>
 
-        <!-- Dialogue Lines List inside Editor -->
-        <div class="space-y-2.5">
-          <div class="flex items-center justify-between gap-2">
-            <span class="text-xs font-black uppercase tracking-wide text-ink/70">
-              Danh sách câu thoại (<span id="editorLineCount">0</span>)
-            </span>
+        <!-- Bulk Paste A: / B: Dialogue Box + Live Turn Preview -->
+        <div class="comic-card p-3 bg-white space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <label for="pasteDialogueTextarea" class="text-xs font-black uppercase tracking-wide text-ink/80">
+                Dán đoạn hội thoại (A: ... / B: ...) *
+              </label>
+              <p class="text-[11px] font-semibold text-ink/60">
+                Mỗi lượt bắt đầu bằng <span class="font-black text-ink">A:</span> hoặc <span class="font-black text-ink">B:</span>. Có thể thêm nghĩa tiếng Việt sau dấu <span class="font-black text-ink">|</span> (ví dụ: <span class="font-mono">A: Hi! | Chào!</span>).
+              </p>
+            </div>
+
             <button
-              id="editorAddLineBtn"
+              id="fillSamplePasteBtn"
               type="button"
-              class="comic-btn bg-mintPastel text-ink px-2.5 py-1 text-xs"
+              class="comic-btn bg-skyPastel text-ink px-2.5 py-1 text-[11px]"
             >
-              + Thêm câu thoại
+              Chèn mẫu A:/B:
             </button>
           </div>
 
-          <div id="editorDialogueLinesList" class="space-y-2.5">
-            <!-- Populated dynamically -->
+          <textarea
+            id="pasteDialogueTextarea"
+            rows="6"
+            placeholder="A: Hey, are you free for coffee later? | Này, lát nữa cậu rảnh đi cà phê không?&#10;B: Yeah, sounds good! What time? | Ừ, nghe ổn đấy! Mấy giờ nhỉ?"
+            class="w-full bg-paper border-2 border-ink rounded-xl px-3 py-2 text-xs font-bold text-ink leading-relaxed focus:outline-none"
+          ></textarea>
+
+          <div class="pt-2 border-t border-dashed border-ink/20 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] font-black uppercase tracking-wide text-ink/70">
+                Xem trước lượt hội thoại (<span id="parsedTurnsCount">0</span> lượt)
+              </span>
+              <span id="pasteParseWarning" class="text-[11px] font-bold text-ink/65"></span>
+            </div>
+
+            <div id="parsedDialoguePreviewList" class="space-y-1.5 max-h-48 overflow-y-auto pr-0.5">
+              <!-- Live parsed A:/B: turns rendered here -->
+            </div>
           </div>
         </div>
       </div>
@@ -1060,7 +1109,7 @@
       isListening: false,
       selectedChunkModal: null,
       editingScenarioId: null,
-      draftEditorLines: [],
+      parsedDraftLines: [],
       savedChunks: [],
       notebookMode: 'list', // 'list' | 'flashcard'
       flashcardIndex: 0,
@@ -1124,37 +1173,68 @@
       return (line?.enParts || []).map((p) => p.value).join('');
     }
 
-    function extractFirstChunk(line) {
-      return (line?.enParts || []).find((p) => p.type === 'chunk') || null;
+    function formatScenarioToPasteText(scenario) {
+      return (scenario?.lines || [])
+        .map((line) => {
+          const spk = line.speaker === 'B' ? 'B' : 'A';
+          const en = getPlainText(line).trim();
+          const vi = String(line.vi || '').trim();
+          return vi ? `${spk}: ${en} | ${vi}` : `${spk}: ${en}`;
+        })
+        .join('\n');
     }
 
-    function buildEnParts(enText, chunkPhrase, chunkMeaning, chunkNote, chunkId) {
-      const cleanEn = String(enText || '').trim();
-      const phrase = String(chunkPhrase || '').trim();
-      if (!phrase) {
-        return [{ type: 'text', value: cleanEn }];
-      }
+    /**
+     * Parses pasted dialogue lines starting with "A:" or "B:" (case-insensitive).
+     * Continuation lines without a prefix append to the preceding A:/B: turn.
+     * Optional Vietnamese translation after "|" on a turn (e.g., "A: Hello! | Xin chào!").
+     */
+    function parseABDialogueText(rawText) {
+      const lines = String(rawText || '').replace(/\r\n/g, '\n').split('\n');
+      const turns = [];
+      let currentTurn = null;
+      let unprefixedCount = 0;
 
-      const idx = cleanEn.toLowerCase().indexOf(phrase.toLowerCase());
-      if (idx === -1) {
-        return [{ type: 'text', value: cleanEn }];
-      }
+      lines.forEach((rawLine, idx) => {
+        const trimmed = rawLine.trim();
+        if (!trimmed) return;
 
-      const parts = [];
-      const before = cleanEn.slice(0, idx);
-      const matched = cleanEn.slice(idx, idx + phrase.length);
-      const after = cleanEn.slice(idx + phrase.length);
+        const match = trimmed.match(/^(A|B)\s*:\s*(.*)$/i);
+        if (match) {
+          if (currentTurn) turns.push(currentTurn);
+          const speaker = match[1].toUpperCase() === 'B' ? 'B' : 'A';
+          const payload = match[2].trim();
+          const pipeIdx = payload.indexOf('|');
+          const enText = pipeIdx >= 0 ? payload.slice(0, pipeIdx).trim() : payload;
+          const viText = pipeIdx >= 0 ? payload.slice(pipeIdx + 1).trim() : '';
 
-      if (before) parts.push({ type: 'text', value: before });
-      parts.push({
-        type: 'chunk',
-        id: chunkId || `chk-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-        phrase: matched,
-        meaning: String(chunkMeaning || '').trim() || matched,
-        note: String(chunkNote || '').trim() || `Cụm từ trong hội thoại: "${matched}".`,
+          currentTurn = {
+            id: `paste-${Date.now()}-${idx}`,
+            speaker,
+            en: enText,
+            vi: viText,
+          };
+        } else if (currentTurn) {
+          const pipeIdx = trimmed.indexOf('|');
+          if (pipeIdx >= 0 && !currentTurn.vi) {
+            const extraEn = trimmed.slice(0, pipeIdx).trim();
+            const extraVi = trimmed.slice(pipeIdx + 1).trim();
+            if (extraEn) currentTurn.en = `${currentTurn.en} ${extraEn}`.trim();
+            currentTurn.vi = extraVi;
+          } else {
+            currentTurn.en = `${currentTurn.en} ${trimmed}`.trim();
+          }
+        } else {
+          unprefixedCount += 1;
+        }
       });
-      if (after) parts.push({ type: 'text', value: after });
-      return parts;
+
+      if (currentTurn) turns.push(currentTurn);
+
+      return {
+        turns: turns.filter((t) => t.en.length > 0),
+        unprefixedCount,
+      };
     }
 
     function escapeHtml(str) {
@@ -1369,6 +1449,7 @@
       const levelSelect = document.getElementById('editScLevel');
       const roleAInput = document.getElementById('editScRoleA');
       const roleBInput = document.getElementById('editScRoleB');
+      const pasteTextarea = document.getElementById('pasteDialogueTextarea');
 
       if (scenarioId) {
         const sc = scenariosList.find((s) => s.id === scenarioId);
@@ -1379,20 +1460,7 @@
         if (levelSelect) levelSelect.value = sc.level;
         if (roleAInput) roleAInput.value = sc.charA.shortName || sc.charA.name;
         if (roleBInput) roleBInput.value = sc.charB.shortName || sc.charB.name;
-
-        state.draftEditorLines = sc.lines.map((line, idx) => {
-          const chk = extractFirstChunk(line);
-          return {
-            id: line.id || `line-${idx}`,
-            chunkId: chk?.id || `chk-${line.id || idx}`,
-            speaker: line.speaker,
-            en: getPlainText(line),
-            vi: line.vi || '',
-            chunkPhrase: chk?.phrase || '',
-            chunkMeaning: chk?.meaning || '',
-            chunkNote: chk?.note || '',
-          };
-        });
+        if (pasteTextarea) pasteTextarea.value = formatScenarioToPasteText(sc);
       } else {
         state.editingScenarioId = null;
         if (headingEl) headingEl.textContent = '+ Tạo tình huống mới';
@@ -1400,32 +1468,13 @@
         if (levelSelect) levelSelect.value = 'B1';
         if (roleAInput) roleAInput.value = 'Vai A';
         if (roleBInput) roleBInput.value = 'Vai B';
-
-        state.draftEditorLines = [
-          {
-            id: `draft-${Date.now()}-1`,
-            chunkId: `chk-${Date.now()}-1`,
-            speaker: 'A',
-            en: 'Hi there! Could you help me with something?',
-            vi: 'Chào bạn! Bạn giúp mình chuyện này được không?',
-            chunkPhrase: 'Could you help me with something',
-            chunkMeaning: 'Bạn giúp mình chuyện này được không',
-            chunkNote: 'Cách nhờ vả lịch sự, tự nhiên.',
-          },
-          {
-            id: `draft-${Date.now()}-2`,
-            chunkId: `chk-${Date.now()}-2`,
-            speaker: 'B',
-            en: 'Of course! What do you need?',
-            vi: 'Tất nhiên rồi! Bạn cần gì nào?',
-            chunkPhrase: 'Of course',
-            chunkMeaning: 'Tất nhiên rồi',
-            chunkNote: 'Đồng ý hỗ trợ nhanh chóng, thân thiện.',
-          },
-        ];
+        if (pasteTextarea) {
+          pasteTextarea.value =
+            'A: Hey, are you free for coffee later? | Này, lát nữa cậu rảnh đi cà phê không?\nB: Yeah, sounds good! What time? | Ừ, nghe ổn đấy! Mấy giờ nhỉ?';
+        }
       }
 
-      renderEditorDialogueLines();
+      refreshPastePreview();
       overlay.classList.remove('hidden');
       overlay.classList.add('flex');
       titleInput?.focus();
@@ -1437,126 +1486,88 @@
       overlay.classList.add('hidden');
       overlay.classList.remove('flex');
       state.editingScenarioId = null;
-      state.draftEditorLines = [];
+      state.parsedDraftLines = [];
     }
 
-    function renderEditorDialogueLines() {
-      const listEl = document.getElementById('editorDialogueLinesList');
-      const countEl = document.getElementById('editorLineCount');
-      if (!listEl) return;
+    function refreshPastePreview() {
+      const textarea = document.getElementById('pasteDialogueTextarea');
+      const previewEl = document.getElementById('parsedDialoguePreviewList');
+      const countEl = document.getElementById('parsedTurnsCount');
+      const warningEl = document.getElementById('pasteParseWarning');
+      if (!textarea || !previewEl) return;
 
-      if (countEl) countEl.textContent = String(state.draftEditorLines.length);
+      const { turns, unprefixedCount } = parseABDialogueText(textarea.value);
+      state.parsedDraftLines = turns;
+
+      if (countEl) countEl.textContent = String(turns.length);
+      if (warningEl) {
+        warningEl.textContent =
+          unprefixedCount > 0 ? `Bỏ qua ${unprefixedCount} dòng chưa có A:/B: đầu đoạn` : '';
+      }
 
       const roleAName = String(document.getElementById('editScRoleA')?.value || '').trim() || 'Vai A';
       const roleBName = String(document.getElementById('editScRoleB')?.value || '').trim() || 'Vai B';
 
-      listEl.innerHTML = state.draftEditorLines
-        .map(
-          (row, idx) => `
-          <div data-draft-row="${idx}" class="comic-card p-3 bg-white space-y-2">
-            <div class="flex items-center justify-between gap-2">
-              <div class="flex items-center gap-2">
-                <span class="sfx-badge bg-butterPastel text-[11px] px-2 py-0.5 rounded">#${idx + 1}</span>
-                <select class="draft-speaker bg-paper border-2 border-ink rounded-lg px-2 py-0.5 text-xs font-extrabold text-ink focus:outline-none">
-                  <option value="A" ${row.speaker === 'A' ? 'selected' : ''}>Vai A (${escapeHtml(roleAName)})</option>
-                  <option value="B" ${row.speaker === 'B' ? 'selected' : ''}>Vai B (${escapeHtml(roleBName)})</option>
-                </select>
-              </div>
-
-              <div class="flex items-center gap-1">
-                <button
-                  type="button"
-                  data-move-line="${idx}"
-                  data-dir="-1"
-                  class="comic-btn bg-white text-ink px-2 py-0.5 text-xs"
-                  ${idx === 0 ? 'disabled' : ''}
-                  title="Chuyển lên"
-                >↑</button>
-                <button
-                  type="button"
-                  data-move-line="${idx}"
-                  data-dir="1"
-                  class="comic-btn bg-white text-ink px-2 py-0.5 text-xs"
-                  ${idx === state.draftEditorLines.length - 1 ? 'disabled' : ''}
-                  title="Chuyển xuống"
-                >↓</button>
-                <button
-                  type="button"
-                  data-remove-line="${idx}"
-                  class="comic-btn bg-pinkPastel text-ink px-2 py-0.5 text-xs"
-                  ${state.draftEditorLines.length <= 1 ? 'disabled' : ''}
-                  title="Xóa câu"
-                >🗑</button>
-              </div>
-            </div>
-
-            <input
-              type="text"
-              class="draft-en w-full bg-paper border-2 border-ink rounded-xl px-2.5 py-1.5 text-xs font-bold text-ink focus:outline-none"
-              placeholder="Câu thoại tiếng Anh..."
-              value="${escapeHtml(row.en)}"
-            />
-
-            <input
-              type="text"
-              class="draft-vi w-full bg-paper border-2 border-ink rounded-xl px-2.5 py-1.5 text-xs font-bold text-ink focus:outline-none"
-              placeholder="Bản dịch tiếng Việt..."
-              value="${escapeHtml(row.vi)}"
-            />
-
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-1.5 pt-1 border-t border-dashed border-ink/15">
-              <input
-                type="text"
-                class="draft-chunk-phrase bg-paper border border-ink rounded-lg px-2 py-1 text-[11px] font-bold text-ink focus:outline-none"
-                placeholder="Cụm từ tô sáng"
-                value="${escapeHtml(row.chunkPhrase)}"
-              />
-              <input
-                type="text"
-                class="draft-chunk-meaning bg-paper border border-ink rounded-lg px-2 py-1 text-[11px] font-bold text-ink focus:outline-none"
-                placeholder="Nghĩa cụm từ"
-                value="${escapeHtml(row.chunkMeaning)}"
-              />
-              <input
-                type="text"
-                class="draft-chunk-note bg-paper border border-ink rounded-lg px-2 py-1 text-[11px] font-bold text-ink focus:outline-none"
-                placeholder="Ghi chú cách dùng"
-                value="${escapeHtml(row.chunkNote)}"
-              />
-            </div>
+      if (turns.length === 0) {
+        previewEl.innerHTML = `
+          <div class="text-xs font-semibold text-ink/60 bg-paper border border-dashed border-ink/25 rounded-xl px-3 py-2">
+            Chưa nhận diện được lượt A: hoặc B: nào. Hãy dán nội dung bắt đầu bằng <span class="font-black">A:</span> hoặc <span class="font-black">B:</span>.
           </div>
-        `
-        )
+        `;
+        return;
+      }
+
+      previewEl.innerHTML = turns
+        .map((turn, idx) => {
+          const isA = turn.speaker === 'A';
+          const badgeBg = isA ? 'bg-pinkPastel' : 'bg-mintPastel';
+          const speakerLabel = `${turn.speaker} · ${isA ? roleAName : roleBName}`;
+          return `
+            <div class="flex items-start justify-between gap-2 bg-paper border border-ink/25 rounded-xl px-2.5 py-1.5">
+              <div class="min-w-0 space-y-0.5">
+                <div class="flex items-center gap-1.5">
+                  <span class="text-[10px] font-black px-1.5 py-0.5 rounded border border-ink ${badgeBg}">
+                    ${escapeHtml(speakerLabel)}
+                  </span>
+                  <span class="text-[10px] font-bold text-ink/50">#${idx + 1}</span>
+                </div>
+                <p class="text-xs font-extrabold text-ink break-words">${escapeHtml(turn.en)}</p>
+                ${
+                  turn.vi
+                    ? `<p class="text-[11px] font-semibold text-ink/65 break-words">${escapeHtml(turn.vi)}</p>`
+                    : ''
+                }
+              </div>
+              <button
+                type="button"
+                data-toggle-draft-speaker="${idx}"
+                class="comic-btn bg-white text-ink px-2 py-0.5 text-[10px] shrink-0"
+                title="Đổi vai A/B cho lượt này"
+              >
+                ⇄ ${turn.speaker === 'A' ? 'B' : 'A'}
+              </button>
+            </div>
+          `;
+        })
         .join('');
 
-      listEl.querySelectorAll('[data-move-line]').forEach((btn) => {
+      previewEl.querySelectorAll('[data-toggle-draft-speaker]').forEach((btn) => {
         btn.addEventListener('click', () => {
-          syncDraftEditorFromDom();
-          const idx = Number(btn.getAttribute('data-move-line'));
-          const dir = Number(btn.getAttribute('data-dir'));
-          const targetIdx = idx + dir;
-          if (targetIdx < 0 || targetIdx >= state.draftEditorLines.length) return;
-          const temp = state.draftEditorLines[idx];
-          state.draftEditorLines[idx] = state.draftEditorLines[targetIdx];
-          state.draftEditorLines[targetIdx] = temp;
-          renderEditorDialogueLines();
-        });
-      });
-
-      listEl.querySelectorAll('[data-remove-line]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          syncDraftEditorFromDom();
-          const idx = Number(btn.getAttribute('data-remove-line'));
-          if (state.draftEditorLines.length <= 1) return;
-          state.draftEditorLines.splice(idx, 1);
-          renderEditorDialogueLines();
+          const idx = Number(btn.getAttribute('data-toggle-draft-speaker'));
+          const target = state.parsedDraftLines[idx];
+          if (!target) return;
+          target.speaker = target.speaker === 'A' ? 'B' : 'A';
+          const rebuilt = state.parsedDraftLines
+            .map((t) => (t.vi ? `${t.speaker}: ${t.en} | ${t.vi}` : `${t.speaker}: ${t.en}`))
+            .join('\n');
+          textarea.value = rebuilt;
+          refreshPastePreview();
         });
       });
     }
 
     function handleSaveScenarioEditor(e) {
       e.preventDefault();
-      syncDraftEditorFromDom();
 
       const title = String(document.getElementById('editScTitle')?.value || '').trim();
       if (!title) {
@@ -1568,21 +1579,19 @@
       const roleA = String(document.getElementById('editScRoleA')?.value || '').trim() || 'Vai A';
       const roleB = String(document.getElementById('editScRoleB')?.value || '').trim() || 'Vai B';
 
-      const validLines = state.draftEditorLines
-        .map((row, idx) => {
-          const cleanEn = String(row.en || '').trim();
-          if (!cleanEn) return null;
-          return {
-            id: row.id || `line-${Date.now()}-${idx}`,
-            speaker: row.speaker === 'B' ? 'B' : 'A',
-            enParts: buildEnParts(cleanEn, row.chunkPhrase, row.chunkMeaning, row.chunkNote, row.chunkId),
-            vi: String(row.vi || '').trim(),
-          };
-        })
-        .filter(Boolean);
+      const textarea = document.getElementById('pasteDialogueTextarea');
+      const { turns } = parseABDialogueText(textarea?.value || '');
+
+      const validLines = turns.map((row, idx) => ({
+        id: `line-${Date.now()}-${idx}`,
+        speaker: row.speaker === 'B' ? 'B' : 'A',
+        enParts: [{ type: 'text', value: row.en }],
+        vi: row.vi || '',
+      }));
 
       if (validLines.length === 0) {
-        showToast('Cần ít nhất 1 câu thoại tiếng Anh!', '#FBCEE7');
+        showToast('Hãy dán ít nhất 1 dòng bắt đầu bằng A: hoặc B:!', '#FBCEE7');
+        textarea?.focus();
         return;
       }
 
@@ -1874,12 +1883,12 @@
                   : ''
               }
 
-              <div class="max-w-[80%] sm:max-w-[74%] flex flex-col ${isMe ? 'items-end' : 'items-start'} gap-1">
+              <div class="max-w-[82%] sm:max-w-[74%] flex flex-col ${isMe ? 'items-end' : 'items-start'} gap-1">
                 <div
                   class="px-3.5 py-2.5 ${isMe ? 'chat-bubble-right' : 'chat-bubble-left'}"
                   style="--my-bubble: ${state.userRole === 'A' ? '#FBCEE7' : '#C8EBDD'};"
                 >
-                  <p class="text-[15px] font-bold text-ink leading-snug">
+                  <p class="text-[15px] font-bold text-ink leading-snug break-words">
                     ${bodyHtml}
                   </p>
 
@@ -2229,31 +2238,21 @@
       });
       document.getElementById('scenarioEditorForm')?.addEventListener('submit', handleSaveScenarioEditor);
 
-      document.getElementById('editorAddLineBtn')?.addEventListener('click', () => {
-        syncDraftEditorFromDom();
-        const last = state.draftEditorLines[state.draftEditorLines.length - 1];
-        const nextSpeaker = last && last.speaker === 'A' ? 'B' : 'A';
-        state.draftEditorLines.push({
-          id: `draft-${Date.now()}-${state.draftEditorLines.length}`,
-          chunkId: `chk-${Date.now()}-${state.draftEditorLines.length}`,
-          speaker: nextSpeaker,
-          en: '',
-          vi: '',
-          chunkPhrase: '',
-          chunkMeaning: '',
-          chunkNote: '',
-        });
-        renderEditorDialogueLines();
+      document.getElementById('pasteDialogueTextarea')?.addEventListener('input', refreshPastePreview);
+      document.getElementById('fillSamplePasteBtn')?.addEventListener('click', () => {
+        const textarea = document.getElementById('pasteDialogueTextarea');
+        if (!textarea) return;
+        textarea.value = [
+          'A: Hey, are you free for coffee later? | Này, lát nữa cậu rảnh đi cà phê không?',
+          'B: Yeah, sounds good! What time? | Ừ, nghe ổn đấy! Mấy giờ nhỉ?',
+          'A: Around four at the corner cafe? | Khoảng 4 giờ ở quán góc phố nhé?',
+          'B: Perfect, see you there! | Chuẩn luôn, hẹn gặp cậu ở đó!',
+        ].join('\n');
+        refreshPastePreview();
       });
 
-      document.getElementById('editScRoleA')?.addEventListener('input', () => {
-        syncDraftEditorFromDom();
-        renderEditorDialogueLines();
-      });
-      document.getElementById('editScRoleB')?.addEventListener('input', () => {
-        syncDraftEditorFromDom();
-        renderEditorDialogueLines();
-      });
+      document.getElementById('editScRoleA')?.addEventListener('input', refreshPastePreview);
+      document.getElementById('editScRoleB')?.addEventListener('input', refreshPastePreview);
 
       document.getElementById('backToScenariosBtn')?.addEventListener('click', () => {
         navigateToPage('scenarios');
@@ -2310,6 +2309,29 @@
           window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
         } catch (e) {}
       }
+
+      // Guard against accidental rapid double-tap zoom on touchscreens while keeping native text editing intact
+      let lastTouchEndTime = 0;
+      document.addEventListener('dblclick', (e) => {
+        const tag = e.target?.tagName;
+        if (tag !== 'TEXTAREA' && tag !== 'INPUT') {
+          e.preventDefault();
+        }
+      }, { passive: false });
+
+      document.addEventListener('touchend', (e) => {
+        if (e.touches && e.touches.length > 0) return;
+        const target = e.target;
+        const tag = target?.tagName;
+        const isEditableField = tag === 'TEXTAREA' || tag === 'INPUT' || target?.isContentEditable;
+        if (isEditableField) return;
+
+        const now = Date.now();
+        if (now - lastTouchEndTime < 320) {
+          e.preventDefault();
+        }
+        lastTouchEndTime = now;
+      }, { passive: false });
     }
 
     document.addEventListener('DOMContentLoaded', () => {
