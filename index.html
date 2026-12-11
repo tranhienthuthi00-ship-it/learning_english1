@@ -42,6 +42,7 @@
       --mint: #C8EBDD;
       --butter: #FFF0A6;
       --sky: #D6ECFA;
+      --app-height: 100dvh;
     }
 
     * {
@@ -50,15 +51,15 @@
 
     html,
     body {
-      min-height: 100vh;
-      height: 100dvh;
+      height: var(--app-height, 100dvh);
+      max-height: var(--app-height, 100dvh);
       margin: 0;
       padding-left: env(safe-area-inset-left, 0px);
       padding-right: env(safe-area-inset-right, 0px);
       background-color: var(--paper);
       color: var(--ink);
       font-family: 'Nunito', sans-serif;
-      overflow-x: hidden;
+      overflow: hidden;
       max-width: 100vw;
       background-image: radial-gradient(rgba(30, 27, 36, 0.055) 1px, transparent 1px);
       background-size: 16px 16px;
@@ -88,18 +89,6 @@
       font-size: 16px !important;
     }
 
-    button,
-    a,
-    input,
-    textarea,
-    select,
-    .comic-btn,
-    .chunk-pill,
-    .chat-bubble-left,
-    .chat-bubble-right {
-      touch-action: manipulation;
-    }
-
     /* Strictly ONE page view active at a time */
     .app-page {
       display: none;
@@ -112,7 +101,7 @@
     @keyframes pageSlideIn {
       0% {
         opacity: 0;
-        transform: translateY(8px);
+        transform: translateY(6px);
       }
       100% {
         opacity: 1;
@@ -296,22 +285,22 @@
     }
 
     ::-webkit-scrollbar {
-      width: 7px;
-      height: 7px;
+      width: 6px;
+      height: 6px;
     }
     ::-webkit-scrollbar-track {
       background: transparent;
     }
     ::-webkit-scrollbar-thumb {
-      background: rgba(30, 27, 36, 0.35);
+      background: rgba(30, 27, 36, 0.32);
       border-radius: 999px;
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col">
+<body class="h-[100dvh] max-h-[100dvh] overflow-hidden flex flex-col">
   <!-- Global Top Bar (Displayed on "Tình huống" and "Sổ tay"; hidden inside "Khung Chat") -->
-  <header id="globalTopBar" class="sticky top-0 z-30 bg-paper/95 backdrop-blur border-b-2 border-ink pt-[env(safe-area-inset-top,0px)]">
-    <div class="max-w-3xl mx-auto px-3.5 sm:px-4 min-h-[54px] py-2 flex items-center justify-between gap-2">
+  <header id="globalTopBar" class="shrink-0 z-30 bg-paper/95 backdrop-blur border-b-2 border-ink pt-[env(safe-area-inset-top,0px)]">
+    <div class="max-w-3xl mx-auto px-3.5 sm:px-4 min-h-[52px] py-2 flex items-center justify-between gap-2">
       <button
         type="button"
         data-nav-page="scenarios"
@@ -330,7 +319,6 @@
           data-nav-page="scenarios"
           class="comic-btn px-3 py-1 text-xs flex items-center gap-1.5"
         >
-          <span>💬</span>
           <span>Tình huống</span>
         </button>
 
@@ -340,7 +328,6 @@
           data-nav-page="notebook"
           class="comic-btn px-3 py-1 text-xs flex items-center gap-1.5"
         >
-          <span>📒</span>
           <span>Sổ tay</span>
           <span
             id="savedCountBadge"
@@ -363,7 +350,7 @@
   <!-- ===================================================================== -->
   <section
     id="page-scenarios"
-    class="app-page active flex-col flex-1 max-w-3xl w-full mx-auto px-3.5 sm:px-4 pt-3.5 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] space-y-3.5"
+    class="app-page active flex-col flex-1 min-h-0 overflow-y-auto max-w-3xl w-full mx-auto px-3.5 sm:px-4 pt-3.5 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] space-y-3.5"
     aria-label="Tình huống"
   >
     <div class="flex flex-wrap items-center justify-between gap-2">
@@ -372,7 +359,7 @@
           TÌNH HUỐNG HỘI THOẠI
         </h1>
         <p class="text-xs font-semibold text-ink/70">
-          Chọn tình huống để vào khung chat hoặc bấm ✎ Sửa để chỉnh sửa kịch bản &amp; câu thoại.
+          Chạm vào thẻ tình huống để chọn nhanh <span class="font-extrabold text-ink">Sửa hội thoại</span> hoặc <span class="font-extrabold text-ink">Bắt đầu</span>.
         </p>
       </div>
 
@@ -397,16 +384,7 @@
           type="button"
           class="comic-btn bg-mintPastel text-ink px-2.5 py-1 text-xs"
         >
-          + Tạo tình huống mới
-        </button>
-
-        <button
-          id="resetDefaultScenariosBtn"
-          type="button"
-          class="comic-btn bg-white text-ink/75 px-2 py-1 text-[11px]"
-          title="Khôi phục tình huống mặc định"
-        >
-          ↻ Mặc định
+          + Tạo tình huống
         </button>
       </div>
     </div>
@@ -417,15 +395,15 @@
   </section>
 
   <!-- ===================================================================== -->
-  <!-- VIEW 2: KHUNG CHAT (MINIMALIST MESSAGING CONVERSATION VIEW)          -->
+  <!-- VIEW 2: KHUNG CHAT (LOCKED VIEWPORT MESSAGING CONVERSATION VIEW)      -->
   <!-- ===================================================================== -->
   <section
     id="page-chat"
-    class="app-page flex-col flex-1 w-full max-w-2xl mx-auto min-h-screen h-[100dvh] bg-white sm:border-x-2 sm:border-ink"
+    class="app-page flex-col flex-1 w-full max-w-2xl mx-auto h-full max-h-full min-h-0 overflow-hidden bg-white sm:border-x-2 sm:border-ink"
     aria-label="Khung Chat"
   >
-    <!-- Clean Chat Header: Back ('← Tình huống') + Scenario Title + Role Swap + Notebook -->
-    <header class="px-3 sm:px-3.5 pt-[calc(0.5rem+env(safe-area-inset-top,0px))] pb-2 bg-paper border-b-2 border-ink flex items-center justify-between gap-2 shrink-0 min-h-[54px]">
+    <!-- Clean Chat Header: Back + Scenario Title + Role Swap + Notebook -->
+    <header class="px-3 sm:px-3.5 pt-[calc(0.45rem+env(safe-area-inset-top,0px))] pb-2 bg-paper border-b-2 border-ink flex items-center justify-between gap-2 shrink-0">
       <div class="flex items-center gap-2 min-w-0">
         <button
           id="backToScenariosBtn"
@@ -454,37 +432,33 @@
           class="comic-btn bg-butterPastel text-ink px-2.5 py-1.5 text-xs flex items-center gap-1"
           title="Đổi vai A / B"
         >
-          <span id="swapRoleLabel">Vai: A ⇄</span>
-        </button>
-
-        <button
-          id="chatOpenNotebookBtn"
-          type="button"
-          class="comic-btn bg-white text-ink px-2.5 py-1.5 text-xs flex items-center gap-1"
-          title="Mở Sổ tay"
-        >
-          <span>📒</span>
-          <span class="hidden sm:inline">Sổ tay</span>
-          <span id="chatSavedCount" class="font-black">0</span>
+          <span id="swapRoleLabel">Vai A ⇄</span>
         </button>
       </div>
     </header>
 
-    <!-- Scrollable Chat Bubbles Stream -->
+    <!-- Scrollable Chat Bubbles Stream (flex-1 + min-h-0 prevents pushing footer offscreen) -->
     <div
       id="chatMessagesStream"
-      class="flex-1 overflow-y-auto px-3 sm:px-4 py-3 space-y-3 comic-chat-canvas"
+      class="flex-1 min-h-0 overflow-y-auto overscroll-contain px-3 sm:px-4 py-3 space-y-3 comic-chat-canvas"
     >
       <!-- Messages and typing indicator rendered here -->
     </div>
 
-    <!-- Bottom Chat Input Bar -->
+    <!-- Bottom Chat Input Bar (Always pinned inside viewport) -->
     <footer class="px-3 sm:px-3.5 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom,0px))] bg-paper border-t-2 border-ink shrink-0">
       <div id="chatCompletedBar" class="hidden items-center justify-between gap-2 py-1">
-        <span class="text-xs font-extrabold text-ink">
-          🎉 Hoàn tất hội thoại! Đổi vai hoặc chat lại nhé?
+        <span class="text-xs font-extrabold text-ink truncate">
+          Hoàn tất hội thoại!
         </span>
-        <div class="flex items-center gap-1.5">
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button
+            id="completedOpenModalBtn"
+            type="button"
+            class="comic-btn bg-butterPastel text-ink px-2.5 py-1 text-xs"
+          >
+            Tùy chọn
+          </button>
           <button
             id="completedSwapBtn"
             type="button"
@@ -497,7 +471,7 @@
             type="button"
             class="comic-btn bg-mintPastel text-ink px-2.5 py-1 text-xs"
           >
-            ↻ Chat lại
+            Luyện lại
           </button>
         </div>
       </div>
@@ -506,50 +480,121 @@
         <button
           id="hintFillBtn"
           type="button"
-          class="comic-btn bg-butterPastel text-ink w-11 h-11 flex items-center justify-center text-base shrink-0"
+          class="comic-btn bg-butterPastel text-ink w-10 h-10 flex items-center justify-center text-xs font-black shrink-0"
           title="Điền câu gợi ý"
           aria-label="Điền câu gợi ý"
         >
-          💡
+          Gợi ý
         </button>
 
-        <div class="flex-1 min-w-0 flex items-center bg-white border-2 border-ink rounded-2xl px-3 py-1.5 shadow-[2px_2px_0px_#1E1B24] focus-within:bg-butterPastel/15">
+        <div class="flex-1 min-w-0 flex items-center bg-white border-2 border-ink rounded-2xl px-3 py-1 shadow-[2px_2px_0px_#1E1B24] focus-within:bg-butterPastel/15">
           <input
             id="chatTextInput"
             type="text"
-            placeholder="Nhập hoặc bấm mic để trả lời..."
+            placeholder="Nhập câu trả lời tiếng Anh..."
             class="w-full min-w-0 bg-transparent font-bold text-ink placeholder:text-ink/45 focus:outline-none"
           />
           <button
             id="composerMicBtn"
             type="button"
-            class="ml-1.5 w-9 h-9 rounded-full flex items-center justify-center text-base hover:bg-pinkPastel/60 transition-colors cursor-pointer shrink-0"
+            class="ml-1.5 w-8 h-8 rounded-full flex items-center justify-center text-ink/75 hover:bg-pinkPastel/60 transition-colors cursor-pointer shrink-0"
             title="Nói tiếng Anh vào ô nhập"
             aria-label="Nói tiếng Anh vào ô nhập"
           >
-            🎤
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="9" y="2" width="6" height="12" rx="3"></rect>
+              <path d="M5 10a7 7 0 0 0 14 0"></path>
+              <line x1="12" y1="19" x2="12" y2="22"></line>
+            </svg>
           </button>
         </div>
 
         <button
           id="chatSendBtn"
           type="submit"
-          class="comic-btn bg-mintPastel text-ink w-11 h-11 flex items-center justify-center text-base shrink-0"
+          class="comic-btn bg-mintPastel text-ink w-10 h-10 flex items-center justify-center shrink-0"
           title="Gửi tin nhắn"
           aria-label="Gửi tin nhắn"
         >
-          ➤
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="22" y1="2" x2="11" y2="13"></line>
+            <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+          </svg>
         </button>
       </form>
     </footer>
   </section>
 
   <!-- ===================================================================== -->
-  <!-- VIEW 3: SỔ TAY (SAVED CHUNKS NOTEBOOK & FLASHCARDS)                   -->
+  <!-- MODAL: CHAT COMPLETION POPUP (LUYỆN LẠI / ĐỔI VAI / KẾT THÚC)         -->
+  <!-- ===================================================================== -->
+  <div
+    id="chatCompletionModalOverlay"
+    class="fixed inset-0 z-40 bg-ink/45 hidden items-center justify-center p-3.5"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="chatCompletionTitle"
+  >
+    <div class="comic-card w-full max-w-sm bg-paper p-4 sm:p-5 space-y-3.5 animate-bubble">
+      <div class="flex items-start justify-between gap-2">
+        <div class="space-y-1 min-w-0">
+          <span class="sfx-badge bg-mintPastel text-[11px] px-2 py-0.5 rounded">
+            HOÀN THÀNH
+          </span>
+          <h3 id="chatCompletionTitle" class="font-extrabold text-base sm:text-lg text-ink leading-snug">
+            Bạn đã hoàn tất đoạn hội thoại!
+          </h3>
+        </div>
+
+        <button
+          id="closeChatCompletionModalBtn"
+          type="button"
+          class="comic-btn bg-white text-ink px-2 py-0.5 text-xs shrink-0"
+          title="Đóng để xem lại đoạn chat"
+          aria-label="Đóng"
+        >
+          ✕
+        </button>
+      </div>
+
+      <p id="chatCompletionSummary" class="text-xs font-semibold text-ink/75">
+        Chọn bước tiếp theo cho tình huống này:
+      </p>
+
+      <div class="flex flex-col gap-2 pt-1">
+        <button
+          id="completionModalRestartBtn"
+          type="button"
+          class="comic-btn bg-mintPastel text-ink py-2.5 px-3.5 text-xs flex items-center justify-center gap-1.5"
+        >
+          <span>Luyện lại</span>
+        </button>
+
+        <button
+          id="completionModalSwapBtn"
+          type="button"
+          class="comic-btn bg-butterPastel text-ink py-2.5 px-3.5 text-xs flex items-center justify-center gap-1.5"
+        >
+          <span id="completionModalSwapLabel">Đổi vai ⇄</span>
+        </button>
+
+        <button
+          id="completionModalFinishBtn"
+          type="button"
+          class="comic-btn bg-white text-ink py-2.5 px-3.5 text-xs flex items-center justify-center gap-1.5"
+        >
+          <span>Kết thúc</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL: QUICK ACTION POPUP ON SCENARIO CARD                            -->
   <!-- ===================================================================== -->
   <section
     id="page-notebook"
-    class="app-page flex-col flex-1 max-w-3xl w-full mx-auto px-3.5 sm:px-4 pt-3.5 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] space-y-3.5"
+    class="app-page flex-col flex-1 min-h-0 overflow-y-auto max-w-3xl w-full mx-auto px-3.5 sm:px-4 pt-3.5 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] space-y-3.5"
     aria-label="Sổ tay"
   >
     <div class="flex flex-wrap items-center justify-between gap-2">
@@ -586,7 +631,69 @@
   </section>
 
   <!-- ===================================================================== -->
-  <!-- MODAL: SCENARIO & FULL DIALOGUE EDITOR (OPENED FROM '✎ Sửa' ON CARD)   -->
+  <!-- MODAL: QUICK ACTION POPUP ON DOUBLE-TAP / DOUBLE-CLICK SCENARIO CARD  -->
+  <!-- ===================================================================== -->
+  <div
+    id="scenarioQuickActionOverlay"
+    class="fixed inset-0 z-40 bg-ink/45 hidden items-center justify-center p-3.5"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="quickActionTitle"
+  >
+    <div class="comic-card w-full max-w-sm bg-paper p-4 space-y-3.5 animate-bubble">
+      <div class="flex items-start justify-between gap-2">
+        <div class="space-y-1 min-w-0">
+          <div class="flex items-center gap-1.5">
+            <span id="quickActionLevelBadge" class="sfx-badge bg-mintPastel text-[11px] px-2 py-0.5 rounded">
+              A2
+            </span>
+            <span id="quickActionMeta" class="text-[11px] font-bold text-ink/65 truncate">
+              Quán cà phê · 4 câu
+            </span>
+          </div>
+          <h3 id="quickActionTitle" class="font-extrabold text-base text-ink leading-snug">
+            Tên tình huống
+          </h3>
+        </div>
+
+        <button
+          id="closeQuickActionBtn"
+          type="button"
+          class="comic-btn bg-white text-ink px-2 py-0.5 text-xs shrink-0"
+          aria-label="Đóng"
+        >
+          ✕
+        </button>
+      </div>
+
+      <p id="quickActionDesc" class="text-xs font-semibold text-ink/75">
+        Mô tả tình huống...
+      </p>
+
+      <div class="grid grid-cols-2 gap-2 pt-1">
+        <button
+          id="quickActionEditBtn"
+          type="button"
+          class="comic-btn bg-butterPastel text-ink py-2.5 px-3 text-xs flex items-center justify-center gap-1.5"
+        >
+          <span>✎</span>
+          <span>Sửa hội thoại</span>
+        </button>
+
+        <button
+          id="quickActionStartBtn"
+          type="button"
+          class="comic-btn bg-mintPastel text-ink py-2.5 px-3 text-xs flex items-center justify-center gap-1.5"
+        >
+          <span>Bắt đầu</span>
+          <span>→</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL: SCENARIO & FULL DIALOGUE EDITOR                                -->
   <!-- ===================================================================== -->
   <div
     id="scenarioEditorModalOverlay"
@@ -596,7 +703,7 @@
   >
     <form
       id="scenarioEditorForm"
-      class="comic-card w-full max-w-2xl bg-paper p-4 sm:p-5 space-y-4 animate-bubble max-h-[92dvh] flex flex-col"
+      class="comic-card w-full max-w-2xl bg-paper p-4 sm:p-5 space-y-4 animate-bubble max-h-[90dvh] flex flex-col"
     >
       <div class="flex items-center justify-between gap-2 shrink-0">
         <div>
@@ -604,7 +711,7 @@
             Sửa tình huống &amp; hội thoại
           </h3>
           <p class="text-[11px] font-semibold text-ink/65 mt-1">
-            Chỉnh thông tin vai diễn, sắp xếp thứ tự, thêm/sửa/xóa từng câu thoại.
+            Chỉnh thông tin vai diễn và dán hoặc sửa từng câu thoại theo định dạng A: / B:.
           </p>
         </div>
         <button
@@ -617,7 +724,7 @@
         </button>
       </div>
 
-      <div class="overflow-y-auto pr-1 space-y-4 flex-1">
+      <div class="overflow-y-auto pr-1 space-y-4 flex-1 min-h-0">
         <!-- Scenario Metadata Fields -->
         <div class="comic-card p-3 bg-white space-y-2.5">
           <div class="text-xs font-black uppercase tracking-wide text-ink/70">
@@ -677,7 +784,7 @@
                 Dán đoạn hội thoại (A: ... / B: ...) *
               </label>
               <p class="text-[11px] font-semibold text-ink/60">
-                Mỗi lượt bắt đầu bằng <span class="font-black text-ink">A:</span> hoặc <span class="font-black text-ink">B:</span>. Có thể thêm nghĩa tiếng Việt sau dấu <span class="font-black text-ink">|</span> (ví dụ: <span class="font-mono">A: Hi! | Chào!</span>).
+                Mỗi lượt bắt đầu bằng <span class="font-black text-ink">A:</span> hoặc <span class="font-black text-ink">B:</span>. Có thể thêm nghĩa tiếng Việt sau dấu <span class="font-black text-ink">|</span>.
               </p>
             </div>
 
@@ -705,7 +812,7 @@
               <span id="pasteParseWarning" class="text-[11px] font-bold text-ink/65"></span>
             </div>
 
-            <div id="parsedDialoguePreviewList" class="space-y-1.5 max-h-48 overflow-y-auto pr-0.5">
+            <div id="parsedDialoguePreviewList" class="space-y-1.5 max-h-44 overflow-y-auto pr-0.5">
               <!-- Live parsed A:/B: turns rendered here -->
             </div>
           </div>
@@ -724,7 +831,7 @@
           type="submit"
           class="comic-btn bg-butterPastel text-ink px-4 py-1.5 text-xs"
         >
-          💾 Lưu thay đổi
+          Lưu thay đổi
         </button>
       </div>
     </form>
@@ -735,7 +842,7 @@
   <!-- ===================================================================== -->
   <div
     id="chunkModalOverlay"
-    class="fixed inset-0 z-40 bg-ink/40 hidden items-end sm:items-center justify-center p-2 sm:p-4"
+    class="fixed inset-0 z-40 bg-ink/40 hidden items-end sm:items-center justify-center p-2.5 sm:p-4"
     role="dialog"
     aria-modal="true"
   >
@@ -767,9 +874,12 @@
         <button
           id="chunkModalSpeakBtn"
           type="button"
-          class="comic-btn bg-skyPastel text-ink px-3 py-1.5 text-xs flex items-center gap-1"
+          class="comic-btn bg-skyPastel text-ink px-3 py-1.5 text-xs flex items-center gap-1.5"
         >
-          <span>🔊</span>
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+          </svg>
           <span>Nghe</span>
         </button>
 
@@ -778,7 +888,7 @@
           type="button"
           class="comic-btn bg-mintPastel text-ink px-3 py-1.5 text-xs flex-1 flex items-center justify-center gap-1"
         >
-          <span>➕ Lưu sổ tay</span>
+          <span>+ Lưu sổ tay</span>
         </button>
       </div>
     </div>
@@ -799,8 +909,8 @@
         category: 'Quán cà phê',
         title: 'Gọi Cà Phê & Bánh Ngọt Buổi Sáng',
         description: 'Gọi đồ uống nhanh tại quầy và chọn chỗ ngồi cạnh cửa sổ.',
-        charA: { name: 'Barista', shortName: 'Barista', avatar: '☕', bg: '#FFE0C2', voicePitch: 1.06 },
-        charB: { name: 'Minh', shortName: 'Minh', avatar: '🥐', bg: '#D6ECFA', voicePitch: 0.96 },
+        charA: { name: 'Barista', shortName: 'Barista', avatar: 'A', bg: '#FFE0C2', voicePitch: 1.06 },
+        charB: { name: 'Minh', shortName: 'Minh', avatar: 'B', bg: '#D6ECFA', voicePitch: 0.96 },
         lines: [
           {
             id: 'cf-1',
@@ -873,8 +983,8 @@
         category: 'Bạn bè',
         title: 'Rủ Bạn Cuối Tuần Đi Ăn Vặt',
         description: 'Nhắn tin rủ bạn thân đi khám phá quán ăn mới mở cuối tuần.',
-        charA: { name: 'Hana', shortName: 'Hana', avatar: '🥟', bg: '#FFF0A6', voicePitch: 1.1 },
-        charB: { name: 'Leo', shortName: 'Leo', avatar: '🍜', bg: '#D6ECFA', voicePitch: 0.94 },
+        charA: { name: 'Hana', shortName: 'Hana', avatar: 'A', bg: '#FFF0A6', voicePitch: 1.1 },
+        charB: { name: 'Leo', shortName: 'Leo', avatar: 'B', bg: '#D6ECFA', voicePitch: 0.94 },
         lines: [
           {
             id: 'wk-1',
@@ -946,8 +1056,8 @@
         category: 'Khách sạn',
         title: 'Đổi Phòng Khách Sạn Bị Ồn',
         description: 'Phản hồi lịch sự ở quầy lễ tân để xin đổi sang phòng yên tĩnh hơn.',
-        charA: { name: 'Alex', shortName: 'Alex', avatar: '🛎️', bg: '#FBCEE7', voicePitch: 1.0 },
-        charB: { name: 'Emma', shortName: 'Emma', avatar: '🏨', bg: '#C8EBDD', voicePitch: 1.08 },
+        charA: { name: 'Alex', shortName: 'Alex', avatar: 'A', bg: '#FBCEE7', voicePitch: 1.0 },
+        charB: { name: 'Emma', shortName: 'Emma', avatar: 'B', bg: '#C8EBDD', voicePitch: 1.08 },
         lines: [
           {
             id: 'ht-1',
@@ -1020,8 +1130,8 @@
         category: 'Khám phá địa phương',
         title: 'Hỏi Người Bản Địa Quán Ngon Ít Khách Du Lịch',
         description: 'Hỏi gợi ý quán ăn địa phương chuẩn vị thay vì các điểm du lịch đông đúc.',
-        charA: { name: 'Sam', shortName: 'Sam', avatar: '🗺️', bg: '#D6ECFA', voicePitch: 0.96 },
-        charB: { name: 'Linh', shortName: 'Linh', avatar: '🌿', bg: '#C8EBDD', voicePitch: 1.08 },
+        charA: { name: 'Sam', shortName: 'Sam', avatar: 'A', bg: '#D6ECFA', voicePitch: 0.96 },
+        charB: { name: 'Linh', shortName: 'Linh', avatar: 'B', bg: '#C8EBDD', voicePitch: 1.08 },
         lines: [
           {
             id: 'fd-1',
@@ -1095,6 +1205,7 @@
     // =========================================================================
     const NOTEBOOK_STORAGE_KEY = 'comictalk_saved_chunks_v1';
     const SCENARIOS_STORAGE_KEY = 'comictalk_scenarios_v1';
+    const PRACTICE_COUNTS_STORAGE_KEY = 'comictalk_practice_counts_v1';
 
     let scenariosList = [];
 
@@ -1106,8 +1217,12 @@
       messages: [],
       nextLineIndex: 0,
       isPartnerTyping: false,
+      completionModalShown: false,
+      practiceRecordedForSession: false,
+      practiceCounts: {},
       isListening: false,
       selectedChunkModal: null,
+      quickActionScenarioId: null,
       editingScenarioId: null,
       parsedDraftLines: [],
       savedChunks: [],
@@ -1139,16 +1254,6 @@
       } catch (e) {}
     }
 
-    function resetScenariosToDefault() {
-      scenariosList = cloneDefaultScenarios();
-      persistScenarios();
-      if (!scenariosList.some((s) => s.id === state.scenarioId)) {
-        state.scenarioId = scenariosList[0].id;
-      }
-      renderScenariosPage();
-      showToast('Đã khôi phục tình huống mặc định!', '#C8EBDD');
-    }
-
     function loadSavedChunks() {
       try {
         const raw = localStorage.getItem(NOTEBOOK_STORAGE_KEY);
@@ -1163,6 +1268,34 @@
       try {
         localStorage.setItem(NOTEBOOK_STORAGE_KEY, JSON.stringify(state.savedChunks));
       } catch (e) {}
+    }
+
+    function loadPracticeCounts() {
+      try {
+        const raw = localStorage.getItem(PRACTICE_COUNTS_STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : {};
+        return parsed && typeof parsed === 'object' ? parsed : {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function persistPracticeCounts() {
+      try {
+        localStorage.setItem(PRACTICE_COUNTS_STORAGE_KEY, JSON.stringify(state.practiceCounts));
+      } catch (e) {}
+    }
+
+    function getPracticeCount(scenarioId) {
+      const count = Number(state.practiceCounts?.[scenarioId] || 0);
+      return Number.isFinite(count) && count > 0 ? count : 0;
+    }
+
+    function incrementPracticeCount(scenarioId) {
+      if (!scenarioId || state.practiceRecordedForSession) return;
+      state.practiceRecordedForSession = true;
+      state.practiceCounts[scenarioId] = getPracticeCount(scenarioId) + 1;
+      persistPracticeCounts();
     }
 
     function getScenario() {
@@ -1186,8 +1319,6 @@
 
     /**
      * Parses pasted dialogue lines starting with "A:" or "B:" (case-insensitive).
-     * Continuation lines without a prefix append to the preceding A:/B: turn.
-     * Optional Vietnamese translation after "|" on a turn (e.g., "A: Hello! | Xin chào!").
      */
     function parseABDialogueText(rawText) {
       const lines = String(rawText || '').replace(/\r\n/g, '\n').split('\n');
@@ -1252,7 +1383,7 @@
       const el = document.createElement('div');
       el.className = 'comic-card px-3 py-1.5 text-xs font-extrabold text-ink flex items-center gap-1.5';
       el.style.backgroundColor = bg;
-      el.innerHTML = `<span>💬</span><span>${escapeHtml(msg)}</span>`;
+      el.innerHTML = `<span class="w-2 h-2 rounded-full bg-ink shrink-0"></span><span>${escapeHtml(msg)}</span>`;
       container.appendChild(el);
       setTimeout(() => {
         el.style.opacity = '0';
@@ -1262,7 +1393,19 @@
     }
 
     // =========================================================================
-    // 3. STRICT VIEW NAVIGATION ("Tình huống", "Khung Chat", "Sổ tay")
+    // 3. VIEWPORT HEIGHT SYNC (KEEPS CHAT INPUT PINNED ON MOBILE KEYBOARD)
+    // =========================================================================
+    function syncAppViewportHeight() {
+      const vv = window.visualViewport;
+      const height = vv ? vv.height : window.innerHeight;
+      document.documentElement.style.setProperty('--app-height', `${Math.round(height)}px`);
+      if (state.activePage === 'chat') {
+        scrollChatToBottom();
+      }
+    }
+
+    // =========================================================================
+    // 4. STRICT VIEW NAVIGATION ("Tình huống", "Khung Chat", "Sổ tay")
     // =========================================================================
     function navigateToPage(pageName) {
       if (!['scenarios', 'chat', 'notebook'].includes(pageName)) return;
@@ -1289,6 +1432,8 @@
         btn.style.color = active ? '#FFF3B0' : '#1E1B24';
       });
 
+      syncAppViewportHeight();
+
       if (pageName === 'scenarios') renderScenariosPage();
       if (pageName === 'chat') {
         renderChatPage();
@@ -1298,17 +1443,49 @@
     }
 
     // =========================================================================
-    // 4. CHAT ENGINE & SCENARIO / DIALOGUE EDITOR (OUTSIDE CHAT VIEW)
+    // 5. CHAT ENGINE & SCENARIO QUICK ACTION / EDITOR
     // =========================================================================
+    function openChatCompletionModal() {
+      const overlay = document.getElementById('chatCompletionModalOverlay');
+      if (!overlay) return;
+
+      const sc = getScenario();
+      const nextRole = state.userRole === 'A' ? 'B' : 'A';
+      const nextChar = nextRole === 'A' ? sc.charA : sc.charB;
+
+      const summaryEl = document.getElementById('chatCompletionSummary');
+      if (summaryEl) {
+        summaryEl.textContent = `Tình huống "${sc.title}" (${sc.lines.length} lượt thoại). Bạn muốn làm gì tiếp theo?`;
+      }
+
+      const swapLabelEl = document.getElementById('completionModalSwapLabel');
+      if (swapLabelEl) {
+        swapLabelEl.textContent = `Đổi vai (${nextRole} · ${nextChar.shortName}) ⇄`;
+      }
+
+      overlay.classList.remove('hidden');
+      overlay.classList.add('flex');
+    }
+
+    function closeChatCompletionModal() {
+      const overlay = document.getElementById('chatCompletionModalOverlay');
+      if (!overlay) return;
+      overlay.classList.add('hidden');
+      overlay.classList.remove('flex');
+    }
+
     function startChatSession(scenarioId, role = state.userRole) {
       if (typingTimer) clearTimeout(typingTimer);
       stopSpeaking();
+      closeChatCompletionModal();
 
       state.scenarioId = scenarioId;
       state.userRole = role;
       state.messages = [];
       state.nextLineIndex = 0;
       state.isPartnerTyping = false;
+      state.completionModalShown = false;
+      state.practiceRecordedForSession = false;
 
       const input = document.getElementById('chatTextInput');
       if (input) input.value = '';
@@ -1321,8 +1498,17 @@
       const sc = getScenario();
       if (state.nextLineIndex >= sc.lines.length) {
         state.isPartnerTyping = false;
+        incrementPracticeCount(sc.id);
         renderChatPage();
         scrollChatToBottom();
+        if (!state.completionModalShown) {
+          state.completionModalShown = true;
+          setTimeout(() => {
+            if (state.activePage === 'chat' && state.nextLineIndex >= getScenario().lines.length) {
+              openChatCompletionModal();
+            }
+          }, 420);
+        }
         return;
       }
 
@@ -1361,21 +1547,49 @@
     function handleUserSendMessage(rawText) {
       const text = String(rawText || '').trim();
       if (!text) {
-        showToast('Nhập câu trả lời hoặc bấm 💡 để lấy gợi ý!', '#FFF3B0');
+        showToast('Nhập câu trả lời hoặc bấm Gợi ý!', '#FFF3B0');
         document.getElementById('chatTextInput')?.focus();
         return;
       }
 
       const sc = getScenario();
       const expectedLine = sc.lines[state.nextLineIndex] || null;
-      let feedback = null;
 
       if (expectedLine && expectedLine.speaker === state.userRole) {
         const expectedPlain = getPlainText(expectedLine);
-        const normUser = text.toLowerCase().replace(/[^a-z0-9\s']/gi, '').trim();
-        const normTarget = expectedPlain.toLowerCase().replace(/[^a-z0-9\s']/gi, '').trim();
+        const normalize = (s) =>
+          String(s || '')
+            .toLowerCase()
+            .replace(/[’‘]/g, "'")
+            .replace(/[^a-z0-9\s']/gi, ' ')
+            .replace(/\s+/g, ' ')
+            .trim();
+
+        const normUser = normalize(text);
+        const normTarget = normalize(expectedPlain);
+
         if (normUser !== normTarget) {
-          feedback = `Gợi ý tự nhiên: “${expectedPlain}”`;
+          // Incorrect answer: keep current turn index (do NOT advance), show strikethrough wrong input + correct line below
+          state.messages.push({
+            id: `user-wrong-${Date.now()}`,
+            speaker: state.userRole,
+            lineRef: expectedLine,
+            customText: text,
+            isWrong: true,
+            correctPlain: expectedPlain,
+            showVi: false,
+            feedback: null,
+          });
+
+          const input = document.getElementById('chatTextInput');
+          if (input) {
+            input.value = '';
+            input.focus();
+          }
+
+          renderChatPage();
+          scrollChatToBottom();
+          return;
         }
       }
 
@@ -1384,8 +1598,10 @@
         speaker: state.userRole,
         lineRef: expectedLine && expectedLine.speaker === state.userRole ? expectedLine : null,
         customText: text,
+        isWrong: false,
+        correctPlain: null,
         showVi: false,
-        feedback,
+        feedback: null,
       });
 
       if (expectedLine && expectedLine.speaker === state.userRole) {
@@ -1414,30 +1630,36 @@
       }
     }
 
-    function syncDraftEditorFromDom() {
-      const cards = document.querySelectorAll('#editorDialogueLinesList [data-draft-row]');
-      const updated = [];
-      cards.forEach((card, idx) => {
-        const prev = state.draftEditorLines[idx] || {};
-        const speaker = card.querySelector('.draft-speaker')?.value === 'B' ? 'B' : 'A';
-        const en = String(card.querySelector('.draft-en')?.value || '');
-        const vi = String(card.querySelector('.draft-vi')?.value || '');
-        const chunkPhrase = String(card.querySelector('.draft-chunk-phrase')?.value || '');
-        const chunkMeaning = String(card.querySelector('.draft-chunk-meaning')?.value || '');
-        const chunkNote = String(card.querySelector('.draft-chunk-note')?.value || '');
+    function openScenarioQuickAction(scenarioId) {
+      const sc = scenariosList.find((s) => s.id === scenarioId);
+      if (!sc) return;
 
-        updated.push({
-          id: prev.id || `line-${Date.now()}-${idx}`,
-          chunkId: prev.chunkId || `chk-${Date.now()}-${idx}`,
-          speaker,
-          en,
-          vi,
-          chunkPhrase,
-          chunkMeaning,
-          chunkNote,
-        });
-      });
-      state.draftEditorLines = updated;
+      state.quickActionScenarioId = sc.id;
+      const overlay = document.getElementById('scenarioQuickActionOverlay');
+      if (!overlay) return;
+
+      const badge = document.getElementById('quickActionLevelBadge');
+      if (badge) {
+        badge.textContent = sc.level;
+        badge.className = `sfx-badge ${
+          sc.level === 'A2' ? 'bg-mintPastel' : sc.level === 'B1' ? 'bg-skyPastel' : 'bg-pinkPastel'
+        } text-[11px] px-2 py-0.5 rounded`;
+      }
+
+      document.getElementById('quickActionMeta').textContent = `${sc.category} · Đã luyện: ${getPracticeCount(sc.id)} lần`;
+      document.getElementById('quickActionTitle').textContent = sc.title;
+      document.getElementById('quickActionDesc').textContent = sc.description;
+
+      overlay.classList.remove('hidden');
+      overlay.classList.add('flex');
+    }
+
+    function closeScenarioQuickAction() {
+      const overlay = document.getElementById('scenarioQuickActionOverlay');
+      if (!overlay) return;
+      overlay.classList.add('hidden');
+      overlay.classList.remove('flex');
+      state.quickActionScenarioId = null;
     }
 
     function openScenarioEditor(scenarioId = null) {
@@ -1455,7 +1677,7 @@
         const sc = scenariosList.find((s) => s.id === scenarioId);
         if (!sc) return;
         state.editingScenarioId = sc.id;
-        if (headingEl) headingEl.textContent = '✎ Sửa tình huống & hội thoại';
+        if (headingEl) headingEl.textContent = 'Sửa tình huống & hội thoại';
         if (titleInput) titleInput.value = sc.title;
         if (levelSelect) levelSelect.value = sc.level;
         if (roleAInput) roleAInput.value = sc.charA.shortName || sc.charA.name;
@@ -1463,7 +1685,7 @@
         if (pasteTextarea) pasteTextarea.value = formatScenarioToPasteText(sc);
       } else {
         state.editingScenarioId = null;
-        if (headingEl) headingEl.textContent = '+ Tạo tình huống mới';
+        if (headingEl) headingEl.textContent = 'Tạo tình huống mới';
         if (titleInput) titleInput.value = '';
         if (levelSelect) levelSelect.value = 'B1';
         if (roleAInput) roleAInput.value = 'Vai A';
@@ -1618,8 +1840,8 @@
           category: 'Tùy chỉnh',
           title,
           description: `${roleA} & ${roleB} — ${validLines.length} câu hội thoại.`,
-          charA: { name: roleA, shortName: roleA, avatar: '💬', bg: '#FBCEE7', voicePitch: 1.05 },
-          charB: { name: roleB, shortName: roleB, avatar: '✨', bg: '#C8EBDD', voicePitch: 0.96 },
+          charA: { name: roleA, shortName: roleA, avatar: 'A', bg: '#FBCEE7', voicePitch: 1.05 },
+          charB: { name: roleB, shortName: roleB, avatar: 'B', bg: '#C8EBDD', voicePitch: 0.96 },
           lines: validLines,
         };
         scenariosList.unshift(created);
@@ -1631,7 +1853,7 @@
     }
 
     // =========================================================================
-    // 5. WEB SPEECH API (TTS & SPEECH-TO-TEXT INTO CHAT INPUT)
+    // 6. WEB SPEECH API (TTS & SPEECH-TO-TEXT INTO CHAT INPUT)
     // =========================================================================
     function hasSpeechSynthesis() {
       return typeof window !== 'undefined' && 'speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined';
@@ -1666,7 +1888,7 @@
     function toggleDictationToInput() {
       const Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (!Rec) {
-        showToast('Trình duyệt chưa hỗ trợ mic — hãy gõ hoặc bấm 💡 nhé!', '#FFF3B0');
+        showToast('Trình duyệt chưa hỗ trợ mic — hãy gõ hoặc bấm Gợi ý!', '#FFF3B0');
         return;
       }
 
@@ -1691,7 +1913,7 @@
 
         state.isListening = true;
         micBtn?.classList.add('bg-pinkPastel', 'animate-pulse');
-        showToast('Đang nghe tiếng Anh của bạn...', '#FBCEE7');
+        showToast('Đang nghe tiếng Anh...', '#FBCEE7');
 
         rec.onresult = (ev) => {
           const transcript = Array.from(ev.results || [])
@@ -1703,7 +1925,7 @@
         };
 
         rec.onerror = () => {
-          showToast('Chưa nghe rõ — thử lại hoặc gõ chữ nhé!', '#FBCEE7');
+          showToast('Chưa nghe rõ — thử lại hoặc gõ chữ!', '#FBCEE7');
         };
 
         rec.onend = () => {
@@ -1730,7 +1952,7 @@
     }
 
     // =========================================================================
-    // 6. RENDER VIEWS ("Tình huống", "Khung Chat", "Sổ tay")
+    // 7. RENDER VIEWS ("Tình huống", "Khung Chat", "Sổ tay")
     // =========================================================================
     function renderScenariosPage() {
       document.querySelectorAll('.level-filter-btn').forEach((btn) => {
@@ -1748,7 +1970,10 @@
       grid.innerHTML = filtered
         .map(
           (sc) => `
-          <article class="comic-card comic-card-hover p-4 flex flex-col justify-between gap-3 bg-white">
+          <article
+            data-scenario-card="${escapeHtml(sc.id)}"
+            class="scenario-card-item comic-card comic-card-hover p-4 flex flex-col justify-between gap-3 bg-white cursor-pointer select-none"
+          >
             <div class="space-y-1.5">
               <div class="flex items-center justify-between gap-2">
                 <span class="sfx-badge ${
@@ -1756,8 +1981,8 @@
                 } text-[11px] px-2 py-0.5 rounded">
                   ${escapeHtml(sc.level)}
                 </span>
-                <span class="text-[11px] font-bold text-ink/60">
-                  ${escapeHtml(sc.category)} · ${sc.lines.length} câu
+                <span class="text-[11px] font-bold text-ink/65">
+                  Đã luyện: ${getPracticeCount(sc.id)} lần
                 </span>
               </div>
 
@@ -1772,37 +1997,19 @@
 
             <div class="pt-2.5 border-t border-dashed border-ink/20 flex items-center justify-between gap-2">
               <span class="text-[11px] font-extrabold text-ink/75 truncate">
-                ${sc.charA.avatar} ${escapeHtml(sc.charA.shortName)} · ${sc.charB.avatar} ${escapeHtml(sc.charB.shortName)}
+                A: ${escapeHtml(sc.charA.shortName)} · B: ${escapeHtml(sc.charB.shortName)}
               </span>
-
-              <div class="flex items-center gap-1.5 shrink-0">
-                <button
-                  type="button"
-                  data-edit-scenario="${escapeHtml(sc.id)}"
-                  class="comic-btn bg-butterPastel text-ink px-2.5 py-1 text-xs"
-                >✎ Sửa</button>
-                <button
-                  type="button"
-                  data-open-scenario="${escapeHtml(sc.id)}"
-                  class="comic-btn bg-mintPastel text-ink px-2.5 py-1 text-xs"
-                >Vào khung chat →</button>
-              </div>
             </div>
           </article>
         `
         )
         .join('');
 
-      grid.querySelectorAll('[data-edit-scenario]').forEach((btn) => {
-        btn.addEventListener('click', (e) => {
-          e.stopPropagation();
-          openScenarioEditor(btn.getAttribute('data-edit-scenario'));
-        });
-      });
-
-      grid.querySelectorAll('[data-open-scenario]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          startChatSession(btn.getAttribute('data-open-scenario'), state.userRole);
+      grid.querySelectorAll('[data-scenario-card]').forEach((cardEl) => {
+        const scId = cardEl.getAttribute('data-scenario-card');
+        cardEl.addEventListener('click', (e) => {
+          if (e.target.closest('button')) return;
+          openScenarioQuickAction(scId);
         });
       });
     }
@@ -1810,21 +2017,19 @@
     function renderChatPage() {
       const sc = getScenario();
       const partner = state.userRole === 'A' ? sc.charB : sc.charA;
-      const me = state.userRole === 'A' ? sc.charA : sc.charB;
 
       document.getElementById('chatScenarioTitle').textContent = sc.title;
       document.getElementById('chatPartnerSubtitle').textContent =
-        `${partner.avatar} ${partner.name} (Vai ${state.userRole === 'A' ? 'B' : 'A'})`;
-      document.getElementById('swapRoleLabel').textContent = `Vai: ${state.userRole} (${me.shortName}) ⇄`;
-      document.getElementById('chatSavedCount').textContent = String(state.savedChunks.length);
+        `${partner.name} (Vai ${state.userRole === 'A' ? 'B' : 'A'})`;
+      document.getElementById('swapRoleLabel').textContent = `Vai ${state.userRole} ⇄`;
 
       const expectedLine = sc.lines[state.nextLineIndex];
       const input = document.getElementById('chatTextInput');
       if (input) {
         if (expectedLine && expectedLine.speaker === state.userRole) {
-          input.placeholder = expectedLine.vi ? `Trả lời ý: "${expectedLine.vi}"` : 'Nhập câu trả lời tiếng Anh...';
+          input.placeholder = expectedLine.vi ? `Ý: "${expectedLine.vi}"` : 'Nhập câu trả lời tiếng Anh...';
         } else {
-          input.placeholder = 'Nhập hoặc bấm mic để trả lời...';
+          input.placeholder = 'Nhập câu trả lời tiếng Anh...';
         }
       }
 
@@ -1849,10 +2054,10 @@
           const isMe = msg.speaker === state.userRole;
           const spkObj = msg.speaker === 'A' ? sc.charA : sc.charB;
           const lineRef = msg.lineRef;
+          const isWrong = Boolean(msg.isWrong);
 
-          let bodyHtml = '';
-          if (lineRef && (!msg.customText || msg.customText.trim() === getPlainText(lineRef).trim())) {
-            bodyHtml = lineRef.enParts
+          const renderAnnotatedLine = (refLine) =>
+            refLine.enParts
               .map((part) => {
                 if (part.type === 'text') return `<span>${escapeHtml(part.value)}</span>`;
                 return `
@@ -1866,8 +2071,32 @@
                 `;
               })
               .join('');
+
+          let bodyHtml = '';
+          if (isWrong) {
+            const correctContentHtml = lineRef
+              ? renderAnnotatedLine(lineRef)
+              : `<span>${escapeHtml(msg.correctPlain || '')}</span>`;
+
+            bodyHtml = `
+              <div class="space-y-1.5">
+                <p class="text-[14px] font-bold line-through text-ink/55 decoration-2 leading-snug break-words">
+                  ${escapeHtml(msg.customText || '')}
+                </p>
+                <div class="pt-1.5 border-t border-ink/20">
+                  <div class="text-[10px] font-black uppercase tracking-wide text-ink/65 mb-0.5">
+                    Câu đúng:
+                  </div>
+                  <p class="text-[15px] font-extrabold text-ink leading-snug break-words">
+                    ${correctContentHtml}
+                  </p>
+                </div>
+              </div>
+            `;
+          } else if (lineRef) {
+            bodyHtml = `<p class="text-[15px] font-bold text-ink leading-snug break-words">${renderAnnotatedLine(lineRef)}</p>`;
           } else {
-            bodyHtml = `<span>${escapeHtml(msg.customText || (lineRef ? getPlainText(lineRef) : ''))}</span>`;
+            bodyHtml = `<p class="text-[15px] font-bold text-ink leading-snug break-words">${escapeHtml(msg.customText || '')}</p>`;
           }
 
           const viText = lineRef?.vi || '';
@@ -1877,20 +2106,18 @@
               ${
                 !isMe
                   ? `<div
-                      class="w-8 h-8 rounded-full border-2 border-ink flex items-center justify-center text-sm shrink-0"
+                      class="w-7 h-7 rounded-full border-2 border-ink flex items-center justify-center text-xs font-black shrink-0"
                       style="background-color: ${spkObj.bg}"
-                    >${spkObj.avatar}</div>`
+                    >${escapeHtml(msg.speaker)}</div>`
                   : ''
               }
 
               <div class="max-w-[82%] sm:max-w-[74%] flex flex-col ${isMe ? 'items-end' : 'items-start'} gap-1">
                 <div
                   class="px-3.5 py-2.5 ${isMe ? 'chat-bubble-right' : 'chat-bubble-left'}"
-                  style="--my-bubble: ${state.userRole === 'A' ? '#FBCEE7' : '#C8EBDD'};"
+                  style="--my-bubble: ${isWrong ? '#FFF0A6' : state.userRole === 'A' ? '#FBCEE7' : '#C8EBDD'};"
                 >
-                  <p class="text-[15px] font-bold text-ink leading-snug break-words">
-                    ${bodyHtml}
-                  </p>
+                  ${bodyHtml}
 
                   ${
                     msg.showVi && viText
@@ -1900,13 +2127,18 @@
                       : ''
                   }
 
-                  <div class="mt-1.5 flex items-center ${isMe ? 'justify-end' : 'justify-start'} gap-2.5 text-[11px] font-extrabold text-ink/60">
+                  <div class="mt-1.5 flex items-center ${isMe ? 'justify-end' : 'justify-start'} gap-2.5 text-[11px] font-extrabold text-ink/65">
                     <button
                       type="button"
                       data-speak-msg="${idx}"
-                      class="hover:text-ink cursor-pointer"
-                      title="Nghe câu này"
-                    >🔊</button>
+                      class="hover:text-ink cursor-pointer flex items-center gap-0.5"
+                      title="Nghe câu đúng"
+                    >
+                      <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                        <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                      </svg>
+                    </button>
 
                     ${
                       viText
@@ -1915,32 +2147,25 @@
                             data-toggle-vi="${idx}"
                             class="hover:text-ink cursor-pointer ${msg.showVi ? 'text-ink underline' : ''}"
                             title="Bật/tắt dịch tiếng Việt"
-                          >文A</button>`
+                          >Dịch</button>`
                         : ''
                     }
                   </div>
                 </div>
-
-                ${
-                  msg.feedback
-                    ? `<span class="text-[11px] font-bold text-ink/70 px-1">
-                        ✨ ${escapeHtml(msg.feedback)}
-                      </span>`
-                    : ''
-                }
               </div>
             </div>
           `;
         })
         .join('');
 
+      const partnerSpeaker = state.userRole === 'A' ? 'B' : 'A';
       const typingHtml = state.isPartnerTyping
         ? `
           <div class="flex items-end gap-2 justify-start">
             <div
-              class="w-8 h-8 rounded-full border-2 border-ink flex items-center justify-center text-sm shrink-0"
+              class="w-7 h-7 rounded-full border-2 border-ink flex items-center justify-center text-xs font-black shrink-0"
               style="background-color: ${partner.bg}"
-            >${partner.avatar}</div>
+            >${partnerSpeaker}</div>
             <div class="chat-bubble-left px-3.5 py-2.5 flex items-center gap-1">
               <span class="typing-dot"></span>
               <span class="typing-dot"></span>
@@ -1958,7 +2183,11 @@
           const msg = state.messages[idx];
           if (!msg) return;
           const spk = msg.speaker === 'A' ? sc.charA : sc.charB;
-          const textToSpeak = msg.customText || (msg.lineRef ? getPlainText(msg.lineRef) : '');
+          const textToSpeak = msg.isWrong
+            ? msg.correctPlain || (msg.lineRef ? getPlainText(msg.lineRef) : '')
+            : msg.lineRef
+            ? getPlainText(msg.lineRef)
+            : msg.customText || '';
           speakText(textToSpeak, { pitch: spk.voicePitch });
         });
       });
@@ -2019,7 +2248,7 @@
 
       const saved = isChunkSaved(current.id);
       btn.style.backgroundColor = saved ? '#FFF3B0' : '#C8EBDD';
-      btn.innerHTML = saved ? '<span>⭐ Đã lưu (Bấm để gỡ)</span>' : '<span>➕ Lưu sổ tay</span>';
+      btn.innerHTML = saved ? '<span>Đã lưu (Bấm để gỡ)</span>' : '<span>+ Lưu sổ tay</span>';
     }
 
     function toggleSaveCurrentModalChunk() {
@@ -2051,9 +2280,7 @@
     function updateSavedBadge() {
       const text = String(state.savedChunks.length);
       const b1 = document.getElementById('savedCountBadge');
-      const b2 = document.getElementById('chatSavedCount');
       if (b1) b1.textContent = text;
-      if (b2) b2.textContent = text;
     }
 
     function renderNotebookPage() {
@@ -2073,17 +2300,16 @@
       if (state.savedChunks.length === 0) {
         area.innerHTML = `
           <div class="comic-card p-6 bg-white text-center space-y-2.5">
-            <div class="text-3xl">📒</div>
             <p class="text-sm font-extrabold text-ink">Chưa có cụm từ nào được lưu.</p>
             <p class="text-xs font-semibold text-ink/70">
-              Chạm vào các cụm từ tô vàng trong khung chat để lưu về đây nhé.
+              Chạm vào các cụm từ tô vàng trong khung chat để lưu về đây.
             </p>
             <button
               type="button"
               id="emptyNotebookBackBtn"
               class="comic-btn bg-mintPastel text-ink px-4 py-1.5 text-xs"
             >
-              💬 Về danh sách Tình huống
+              Về danh sách Tình huống
             </button>
           </div>
         `;
@@ -2126,7 +2352,7 @@
                 ← Trước
               </button>
               <button type="button" id="fcSpeakBtn" class="comic-btn bg-skyPastel text-ink px-3.5 py-1.5 text-xs">
-                🔊 Nghe câu gốc
+                Nghe câu gốc
               </button>
               <button type="button" id="fcNextBtn" class="comic-btn bg-mintPastel text-ink px-3 py-1.5 text-xs" ${safeIdx >= state.savedChunks.length - 1 ? 'disabled' : ''}>
                 Tiếp →
@@ -2183,7 +2409,7 @@
                     type="button"
                     data-play-saved-context="${escapeHtml(item.id)}"
                     class="comic-btn bg-skyPastel text-ink px-2.5 py-0.5 text-[11px]"
-                  >🔊 Nghe</button>
+                  >Nghe</button>
                 </div>
               </article>
             `
@@ -2211,9 +2437,15 @@
     }
 
     // =========================================================================
-    // 7. EVENT BINDING & INITIALIZATION
+    // 8. EVENT BINDING & INITIALIZATION
     // =========================================================================
     function bindEvents() {
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', syncAppViewportHeight);
+        window.visualViewport.addEventListener('scroll', syncAppViewportHeight);
+      }
+      window.addEventListener('resize', syncAppViewportHeight);
+
       document.querySelectorAll('[data-nav-page]').forEach((btn) => {
         btn.addEventListener('click', () => navigateToPage(btn.getAttribute('data-nav-page')));
       });
@@ -2229,7 +2461,21 @@
         openScenarioEditor(null);
       });
 
-      document.getElementById('resetDefaultScenariosBtn')?.addEventListener('click', resetScenariosToDefault);
+      // Quick Action Modal (Edit / Start) triggered by double-clicking/tapping a scenario card
+      document.getElementById('closeQuickActionBtn')?.addEventListener('click', closeScenarioQuickAction);
+      document.getElementById('scenarioQuickActionOverlay')?.addEventListener('click', (e) => {
+        if (e.target.id === 'scenarioQuickActionOverlay') closeScenarioQuickAction();
+      });
+      document.getElementById('quickActionEditBtn')?.addEventListener('click', () => {
+        const scId = state.quickActionScenarioId;
+        closeScenarioQuickAction();
+        if (scId) openScenarioEditor(scId);
+      });
+      document.getElementById('quickActionStartBtn')?.addEventListener('click', () => {
+        const scId = state.quickActionScenarioId;
+        closeScenarioQuickAction();
+        if (scId) startChatSession(scId, state.userRole);
+      });
 
       document.getElementById('closeScenarioEditorBtn')?.addEventListener('click', closeScenarioEditor);
       document.getElementById('cancelScenarioEditorBtn')?.addEventListener('click', closeScenarioEditor);
@@ -2258,10 +2504,6 @@
         navigateToPage('scenarios');
       });
 
-      document.getElementById('chatOpenNotebookBtn')?.addEventListener('click', () => {
-        navigateToPage('notebook');
-      });
-
       const handleRoleSwap = () => {
         const nextRole = state.userRole === 'A' ? 'B' : 'A';
         startChatSession(state.scenarioId, nextRole);
@@ -2269,15 +2511,34 @@
         showToast(`Đã đổi sang Vai ${nextRole} (${me.shortName})!`, '#FFF3B0');
       };
       document.getElementById('swapRolePillBtn')?.addEventListener('click', handleRoleSwap);
+      document.getElementById('completedOpenModalBtn')?.addEventListener('click', openChatCompletionModal);
       document.getElementById('completedSwapBtn')?.addEventListener('click', handleRoleSwap);
       document.getElementById('completedRestartBtn')?.addEventListener('click', () => {
         startChatSession(state.scenarioId, state.userRole);
+      });
+
+      // Chat Completion Modal controls
+      document.getElementById('closeChatCompletionModalBtn')?.addEventListener('click', closeChatCompletionModal);
+      document.getElementById('chatCompletionModalOverlay')?.addEventListener('click', (e) => {
+        if (e.target.id === 'chatCompletionModalOverlay') closeChatCompletionModal();
+      });
+      document.getElementById('completionModalRestartBtn')?.addEventListener('click', () => {
+        startChatSession(state.scenarioId, state.userRole);
+      });
+      document.getElementById('completionModalSwapBtn')?.addEventListener('click', handleRoleSwap);
+      document.getElementById('completionModalFinishBtn')?.addEventListener('click', () => {
+        closeChatCompletionModal();
+        navigateToPage('scenarios');
       });
 
       document.getElementById('chatComposerForm')?.addEventListener('submit', (e) => {
         e.preventDefault();
         const input = document.getElementById('chatTextInput');
         handleUserSendMessage(input?.value || '');
+      });
+
+      document.getElementById('chatTextInput')?.addEventListener('focus', () => {
+        setTimeout(scrollChatToBottom, 180);
       });
 
       document.getElementById('hintFillBtn')?.addEventListener('click', handleFillHintIntoInput);
@@ -2310,7 +2571,7 @@
         } catch (e) {}
       }
 
-      // Guard against accidental rapid double-tap zoom on touchscreens while keeping native text editing intact
+      // Guard against accidental rapid double-tap zoom on touchscreens while keeping native text editing & double-tap cards intact
       let lastTouchEndTime = 0;
       document.addEventListener('dblclick', (e) => {
         const tag = e.target?.tagName;
@@ -2335,9 +2596,11 @@
     }
 
     document.addEventListener('DOMContentLoaded', () => {
+      syncAppViewportHeight();
       scenariosList = loadScenarios();
       state.scenarioId = scenariosList[0]?.id || DEFAULT_SCENARIOS[0].id;
       state.savedChunks = loadSavedChunks();
+      state.practiceCounts = loadPracticeCounts();
       updateSavedBadge();
       bindEvents();
       navigateToPage('scenarios');
