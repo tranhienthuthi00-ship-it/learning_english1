@@ -1507,7 +1507,7 @@
             if (state.activePage === 'chat' && state.nextLineIndex >= getScenario().lines.length) {
               openChatCompletionModal();
             }
-          }, 420);
+          }, 2000);
         }
         return;
       }
@@ -1867,23 +1867,23 @@
       }
     }
 
-    function speakText(text, { pitch = 1.0 } = {}) {
-      stopSpeaking();
-      if (!hasSpeechSynthesis() || !text) return;
+    
+function speakText(text, { pitch = 1.0 } = {}) {
+  stopSpeaking();
+  if (!hasSpeechSynthesis() || !text) return;
 
-      try {
-        const utter = new SpeechSynthesisUtterance(text);
-        utter.lang = 'en-US';
-        utter.pitch = pitch;
-        utter.rate = 0.98;
-        const voices = window.speechSynthesis.getVoices() || [];
-        const enVoice =
-          voices.find((v) => /en/i.test(v.lang) && /natural|google|samantha|daniel|aria|jenny/i.test(v.name)) ||
-          voices.find((v) => /^en[-_]/i.test(v.lang));
-        if (enVoice) utter.voice = enVoice;
-        window.speechSynthesis.speak(utter);
-      } catch (e) {}
-    }
+  try {
+    const utter = new SpeechSynthesisUtterance(text);
+    utter.lang = 'en-US';
+    utter.pitch = pitch;
+    utter.rate = 0.98;
+
+    // Không chỉ định voice
+    // Để thiết bị tự chọn giọng đọc mặc định
+    window.speechSynthesis.speak(utter);
+  } catch (e) {}
+}
+
 
     function toggleDictationToInput() {
       const Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
