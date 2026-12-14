@@ -1206,7 +1206,7 @@
     const NOTEBOOK_STORAGE_KEY = 'comictalk_saved_chunks_v1';
     const SCENARIOS_STORAGE_KEY = 'comictalk_scenarios_v1';
     const PRACTICE_COUNTS_STORAGE_KEY = 'comictalk_practice_counts_v1';
-
+    const MASTERY_STORAGE_KEY = 'comictalk_mastery_v1';
     let scenariosList = [];
 
     const state = {
@@ -1220,6 +1220,7 @@
       completionModalShown: false,
       practiceRecordedForSession: false,
       practiceCounts: {},
+      masteryMap: {},
       isListening: false,
       selectedChunkModal: null,
       quickActionScenarioId: null,
@@ -1297,6 +1298,38 @@
       state.practiceCounts[scenarioId] = getPracticeCount(scenarioId) + 1;
       persistPracticeCounts();
     }
+      function loadMasteryMap() {
+    try {
+      const raw = localStorage.getItem(MASTERY_STORAGE_KEY);
+      const parsed = raw ? JSON.parse(raw) : {};
+      return parsed && typeof parsed === 'object' ? parsed : {};
+    } catch (e) {
+      return {};
+    }
+  }
+
+  function persistMasteryMap() {
+    try {
+      localStorage.setItem(MASTERY_STORAGE_KEY, JSON.stringify(state.masteryMap));
+    } catch (e) {}
+  }
+
+  function getScenarioMasteryPercent(scenarioId) {
+    const val = Number(state.masteryMap?.[scenarioId]?.percent ?? 0);
+    return Number.isFinite(val) ? Math.max(0, Math.min(100, Math.round(val))) : 0;
+  }
+
+  function setScenarioMastery(scenarioId, percent, reviewDays = 1) {
+    if (!scenarioId) return;
+    const clamped = Math.max(0, Math.min(100, Math.round(Number(percent) || 0)));
+    const now = Date.now();
+    state.masteryMap[scenarioId] = {
+      percent: clamped,
+      updatedAt: now,
+      nextReviewAt: now + reviewDays * 24 * 60 * 60 * 1000,
+    };
+    persistMasteryMap();
+  }
 
     function getScenario() {
       return scenariosList.find((s) => s.id === state.scenarioId) || scenariosList[0];
@@ -1499,6 +1532,9 @@
       if (state.nextLineIndex >= sc.lines.length) {
         state.isPartnerTyping = false;
         incrementPracticeCount(sc.id);
+              const currentMastery = getScenarioMasteryPercent(sc.id);
+      const nextMastery = currentMastery === 0 ? 35 : Math.min(100, currentMastery + 35);
+      setScenarioMastery(sc.id, nextMastery, nextMastery >= 100 ? 7 : 2);
         renderChatPage();
         scrollChatToBottom();
         if (!state.completionModalShown) {
@@ -1975,16 +2011,21 @@ function speakText(text, { pitch = 1.0 } = {}) {
             class="scenario-card-item comic-card comic-card-hover p-4 flex flex-col justify-between gap-3 bg-white cursor-pointer select-none"
           >
             <div class="space-y-1.5">
-              <div class="flex items-center justify-between gap-2">
-                <span class="sfx-badge ${
-                  sc.level === 'A2' ? 'bg-mintPastel' : sc.level === 'B1' ? 'bg-skyPastel' : 'bg-pinkPastel'
-                } text-[11px] px-2 py-0.5 rounded">
-                  ${escapeHtml(sc.level)}
+                          <div class="flex items-center justify-between gap-2">
+              <span class="sfx-badge ${
+                sc.level === 'A2' ? 'bg-mintPastel' : sc.level === 'B1' ? 'bg-skyPastel' : 'bg-pinkPastel'
+              } text-[11px] px-2 py-0.5 rounded">
+                ${escapeHtml(sc.level)}
+              </span>
+              <div class="flex items-center gap-1.5">
+                <span class="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-butterPastel border border-ink text-ink">
+                  Thuộc ${getScenarioMasteryPercent(sc.id)}%
                 </span>
                 <span class="text-[11px] font-bold text-ink/65">
-                  Đã luyện: ${getPracticeCount(sc.id)} lần
+                  ${getPracticeCount(sc.id)} lần
                 </span>
               </div>
+            </div>
 
               <h2 class="text-base font-black text-ink leading-snug">
                 ${escapeHtml(sc.title)}
@@ -2100,6 +2141,14 @@ function speakText(text, { pitch = 1.0 } = {}) {
           }
 
           const viText = lineRef?.vi || '';
+                  const sentenceText = msg.isWrong
+          ? msg.correctPlain || (msg.lineRef ? getPlainText(msg.lineRef) : '')
+          : msg.lineRef
+          ? getPlainText(msg.lineRef)
+          : msg.customText || '';
+        const isSentenceSaved = state.savedChunks.some(
+          (c) => c.phrase.toLowerCase() === String(sentenceText || '').trim().toLowerCase()
+        );
 
           return `
             <div class="flex items-end gap-2 ${isMe ? 'justify-end' : 'justify-start'}">
@@ -2150,6 +2199,17 @@ function speakText(text, { pitch = 1.0 } = {}) {
                           >Dịch</button>`
                         : ''
                     }
+                  ${
+                    sentenceText
+                      ? `<button
+                          type="button"
+                          data-save-sentence-msg="${idx}"
+                          class="hover:text-ink cursor-pointer flex items-center ${isSentenceSaved ? 'text-ink' : ''}"
+                          title="${isSentenceSaved ? 'Đã lưu câu (bấm để gỡ)' : 'Lưu câu làm flashcard'}"
+                          aria-label="${isSentenceSaved ? 'Đã lưu câu' : 'Lưu câu làm flashcard'}"
+                        ><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="${isSentenceSaved ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path></svg></button>`
+                      : ''
+                  }
                   </div>
                 </div>
               </div>
@@ -2201,6 +2261,25 @@ function speakText(text, { pitch = 1.0 } = {}) {
           }
         });
       });
+          stream.querySelectorAll('[data-save-sentence-msg]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const idx = Number(btn.getAttribute('data-save-sentence-msg'));
+        const msg = state.messages[idx];
+        if (!msg) return;
+        const enText = msg.isWrong
+          ? msg.correctPlain || (msg.lineRef ? getPlainText(msg.lineRef) : '')
+          : msg.lineRef
+          ? getPlainText(msg.lineRef)
+          : msg.customText || '';
+        toggleSaveSentenceFlashcard({
+          phrase: enText,
+          meaning: msg.lineRef?.vi || 'Câu hội thoại',
+          contextLine: enText,
+          scenarioTitle: sc.title,
+        });
+        renderChatPage();
+      });
+    });
 
       stream.querySelectorAll('[data-open-chunk]').forEach((btn) => {
         btn.addEventListener('click', (e) => {
@@ -2276,6 +2355,40 @@ function speakText(text, { pitch = 1.0 } = {}) {
       updateChunkModalSaveButton();
       updateSavedBadge();
     }
+      function toggleSaveSentenceFlashcard({ id, phrase, meaning, contextLine, scenarioTitle }) {
+    const cleanPhrase = String(phrase || '').trim();
+    if (!cleanPhrase) return false;
+
+    const cardId = id || `sent-${btoa(unescape(encodeURIComponent(cleanPhrase))).slice(0, 16)}`;
+    const existsIdx = state.savedChunks.findIndex(
+      (c) => c.id === cardId || c.phrase.toLowerCase() === cleanPhrase.toLowerCase()
+    );
+
+    if (existsIdx >= 0) {
+      state.savedChunks.splice(existsIdx, 1);
+      persistSavedChunks();
+      updateSavedBadge();
+      showToast('Đã gỡ câu khỏi flashcard.', '#FFF3B0');
+      return false;
+    }
+
+    const now = Date.now();
+    state.savedChunks.unshift({
+      id: cardId,
+      kind: 'sentence',
+      phrase: cleanPhrase,
+      meaning: String(meaning || '').trim() || 'Câu hội thoại tiếng Anh',
+      note: 'Lưu từ câu hội thoại',
+      contextLine: String(contextLine || cleanPhrase).trim(),
+      scenarioTitle: scenarioTitle || 'Tự thêm',
+      nextReviewAt: now + 24 * 60 * 60 * 1000,
+      intervalDays: 1,
+    });
+    persistSavedChunks();
+    updateSavedBadge();
+    showToast('Đã lưu câu thành flashcard!', '#C8EBDD');
+    return true;
+  }
 
     function updateSavedBadge() {
       const text = String(state.savedChunks.length);
@@ -2296,6 +2409,30 @@ function speakText(text, { pitch = 1.0 } = {}) {
 
       const area = document.getElementById('notebookContentArea');
       if (!area) return;
+          const addSentenceFormHtml = `
+      <form id="quickAddSentenceForm" class="comic-card p-3 bg-white mb-3 grid grid-cols-1 sm:grid-cols-12 gap-2 items-center">
+        <input
+          id="newSentenceEnInput"
+          type="text"
+          placeholder="Nhập câu tiếng Anh muốn lưu..."
+          class="sm:col-span-5 bg-paper border-2 border-ink rounded-xl px-2.5 py-1.5 text-xs font-bold text-ink focus:outline-none"
+        />
+        <input
+          id="newSentenceViInput"
+          type="text"
+          placeholder="Nghĩa tiếng Việt (tùy chọn)..."
+          class="sm:col-span-5 bg-paper border-2 border-ink rounded-xl px-2.5 py-1.5 text-xs font-bold text-ink focus:outline-none"
+        />
+                <button
+          type="submit"
+          class="sm:col-span-2 comic-btn bg-mintPastel text-ink py-1.5 px-2.5 text-xs flex items-center justify-center"
+          title="Lưu câu làm flashcard"
+          aria-label="Lưu câu làm flashcard"
+        >
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path></svg>
+        </button>
+      </form>
+    `;
 
       if (state.savedChunks.length === 0) {
         area.innerHTML = `
@@ -2434,6 +2571,27 @@ function speakText(text, { pitch = 1.0 } = {}) {
           renderNotebookPage();
         });
       });
+          document.getElementById('quickAddSentenceForm')?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const enInput = document.getElementById('newSentenceEnInput');
+      const viInput = document.getElementById('newSentenceViInput');
+      const enVal = enInput?.value?.trim() || '';
+      const viVal = viInput?.value?.trim() || '';
+      if (!enVal) {
+        showToast('Nhập câu tiếng Anh trước nhé!', '#FBCEE7');
+        enInput?.focus();
+        return;
+      }
+      toggleSaveSentenceFlashcard({
+        phrase: enVal,
+        meaning: viVal || 'Câu tự thêm',
+        contextLine: enVal,
+        scenarioTitle: 'Sổ tay câu',
+      });
+      if (enInput) enInput.value = '';
+      if (viInput) viInput.value = '';
+      renderNotebookPage();
+    });
     }
 
     // =========================================================================
@@ -2601,6 +2759,7 @@ function speakText(text, { pitch = 1.0 } = {}) {
       state.scenarioId = scenariosList[0]?.id || DEFAULT_SCENARIOS[0].id;
       state.savedChunks = loadSavedChunks();
       state.practiceCounts = loadPracticeCounts();
+      state.masteryMap = loadMasteryMap();
       updateSavedBadge();
       bindEvents();
       navigateToPage('scenarios');
