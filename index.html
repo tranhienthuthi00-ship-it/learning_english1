@@ -447,6 +447,12 @@
 
     <!-- Bottom Chat Input Bar (Always pinned inside viewport) -->
     <footer class="px-3 sm:px-3.5 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom,0px))] bg-paper border-t-2 border-ink shrink-0">
+                  <div
+      id="chatPromptBanner"
+      class="hidden mb-1.5 px-1 items-center"
+    >
+      <div id="chatPromptBannerText" class="text-xs font-semibold text-ink/70 leading-snug break-words"></div>
+    </div>
       <div id="chatCompletedBar" class="hidden items-center justify-between gap-2 py-1">
         <span class="text-xs font-extrabold text-ink truncate">
           Hoàn tất hội thoại!
@@ -819,7 +825,15 @@
         </div>
       </div>
 
-      <div class="flex items-center justify-end gap-2 pt-2 border-t-2 border-ink/15 shrink-0">
+          <div class="flex items-center justify-between gap-2 pt-2 border-t-2 border-ink/15 shrink-0">
+      <button
+        id="deleteScenarioBtn"
+        type="button"
+        class="comic-btn bg-pinkPastel text-ink px-3 py-1.5 text-xs hidden"
+      >
+        Xóa
+      </button>
+      <div class="flex items-center gap-2 ml-auto">
         <button
           id="cancelScenarioEditorBtn"
           type="button"
@@ -834,6 +848,7 @@
           Lưu thay đổi
         </button>
       </div>
+    </div>
     </form>
   </div>
 
@@ -1703,6 +1718,10 @@
       if (!overlay) return;
 
       const headingEl = document.getElementById('scenarioEditorHeading');
+          const deleteBtn = document.getElementById('deleteScenarioBtn');
+    if (deleteBtn) {
+      deleteBtn.classList.toggle('hidden', !scenarioId);
+    }
       const titleInput = document.getElementById('editScTitle');
       const levelSelect = document.getElementById('editScLevel');
       const roleAInput = document.getElementById('editScRoleA');
@@ -2036,11 +2055,11 @@ function speakText(text, { pitch = 1.0 } = {}) {
               </p>
             </div>
 
-            <div class="pt-2.5 border-t border-dashed border-ink/20 flex items-center justify-between gap-2">
-              <span class="text-[11px] font-extrabold text-ink/75 truncate">
-                A: ${escapeHtml(sc.charA.shortName)} · B: ${escapeHtml(sc.charB.shortName)}
-              </span>
-            </div>
+                                <div class="pt-2.5 border-t border-dashed border-ink/20">
+            <p class="text-[11px] font-extrabold text-ink/75 truncate">
+              ${escapeHtml(sc.charA.shortName)} · ${escapeHtml(sc.charB.shortName)}
+            </p>
+          </div>
           </article>
         `
         )
@@ -2064,17 +2083,28 @@ function speakText(text, { pitch = 1.0 } = {}) {
         `${partner.name} (Vai ${state.userRole === 'A' ? 'B' : 'A'})`;
       document.getElementById('swapRoleLabel').textContent = `Vai ${state.userRole} ⇄`;
 
-      const expectedLine = sc.lines[state.nextLineIndex];
-      const input = document.getElementById('chatTextInput');
-      if (input) {
-        if (expectedLine && expectedLine.speaker === state.userRole) {
-          input.placeholder = expectedLine.vi ? `Ý: "${expectedLine.vi}"` : 'Nhập câu trả lời tiếng Anh...';
-        } else {
-          input.placeholder = 'Nhập câu trả lời tiếng Anh...';
-        }
-      }
+          const expectedLine = sc.lines[state.nextLineIndex];
+    const input = document.getElementById('chatTextInput');
+    const promptBanner = document.getElementById('chatPromptBanner');
+    const promptBannerText = document.getElementById('chatPromptBannerText');
+    const isFinished = state.nextLineIndex >= sc.lines.length && !state.isPartnerTyping;
 
-      const isFinished = state.nextLineIndex >= sc.lines.length && !state.isPartnerTyping;
+    if (input) {
+      input.placeholder = 'Nhập câu trả lời tiếng Anh...';
+    }
+
+        if (promptBanner && promptBannerText) {
+      if (!isFinished && expectedLine && expectedLine.speaker === state.userRole && expectedLine.vi) {
+        promptBannerText.textContent = `Gợi ý: "${expectedLine.vi}"`;
+        promptBanner.classList.remove('hidden');
+        promptBanner.classList.add('flex');
+      } else {
+        promptBanner.classList.add('hidden');
+        promptBanner.classList.remove('flex');
+      }
+    }
+
+ 
       const completedBar = document.getElementById('chatCompletedBar');
       const composerForm = document.getElementById('chatComposerForm');
       if (isFinished) {
@@ -2636,6 +2666,21 @@ function speakText(text, { pitch = 1.0 } = {}) {
       });
 
       document.getElementById('closeScenarioEditorBtn')?.addEventListener('click', closeScenarioEditor);
+          document.getElementById('deleteScenarioBtn')?.addEventListener('click', () => {
+      if (!state.editingScenarioId) return;
+      if (scenariosList.length <= 1) {
+        showToast('Cần giữ ít nhất 1 tình huống!', '#FFF3B0');
+        return;
+      }
+      scenariosList = scenariosList.filter((s) => s.id !== state.editingScenarioId);
+      if (state.scenarioId === state.editingScenarioId) {
+        state.scenarioId = scenariosList[0].id;
+      }
+      persistScenarios();
+      closeScenarioEditor();
+      renderScenariosPage();
+      showToast('Đã xóa tình huống!', '#FBCEE7');
+    });
       document.getElementById('cancelScenarioEditorBtn')?.addEventListener('click', closeScenarioEditor);
       document.getElementById('scenarioEditorModalOverlay')?.addEventListener('click', (e) => {
         if (e.target.id === 'scenarioEditorModalOverlay') closeScenarioEditor();
@@ -2700,6 +2745,7 @@ function speakText(text, { pitch = 1.0 } = {}) {
       });
 
       document.getElementById('hintFillBtn')?.addEventListener('click', handleFillHintIntoInput);
+          document.getElementById('chatPromptUseBtn')?.addEventListener('click', handleFillHintIntoInput);
       document.getElementById('composerMicBtn')?.addEventListener('click', toggleDictationToInput);
 
       document.getElementById('closeChunkModalBtn')?.addEventListener('click', closeChunkModal);
